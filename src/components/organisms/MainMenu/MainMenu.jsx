@@ -14,14 +14,14 @@ const COMMON_SECTIONS = [
 ]
 
 // Sous « Gestion », les rubriques de la page Gestion (G32). « Profils » n'a pas de page à lui : c'est un intitulé
-// qui regroupe Formateurs et Stagiaires. Documents (catalogue des types) : chargée de formation seulement.
+// qui regroupe Stagiaires et Formateurs (ordre de la tuile). Documents (catalogue des types) : chargée de formation seulement.
 const MANAGEMENT_FORMATIONS = { to: '/admin/formations', label: 'Formations' }
 const MANAGEMENT_DOCUMENTS = { to: '/admin/documents', label: 'Documents' }
 const MANAGEMENT_PROFILES = {
   label: 'Profils',
   children: [
-    { to: '/admin/formateurs', label: 'Formateurs' },
     { to: '/admin/stagiaires', label: 'Stagiaires' },
+    { to: '/admin/formateurs', label: 'Formateurs' },
   ],
 }
 

@@ -50,15 +50,15 @@ describe('MainMenu', () => {
     expect(within(list).getByRole('link', { name: 'Gestion' })).toHaveAttribute('href', '/admin/gestion')
   })
 
-  // Sous « Gestion », les rubriques de la page Gestion (G32) : Formations, Documents, Profils (Formateurs, Stagiaires).
-  it('chargée de formation : sous « Gestion », Formations, Documents et Profils (Formateurs, Stagiaires)', async () => {
+  // Sous « Gestion », les rubriques de la page Gestion (G32) : Formations, Documents, Profils (Stagiaires, Formateurs).
+  it('chargée de formation : sous « Gestion », Formations, Documents et Profils (Stagiaires, Formateurs)', async () => {
     renderMenu('SUPER_ADMIN')
     const submenu = submenuOf(await openMenu(), 'Gestion')
     expect(topLevelNames(submenu)).toEqual(['Formations', 'Documents', 'Profils'])
     expect(within(submenu).getByRole('link', { name: 'Formations' })).toHaveAttribute('href', '/admin/formations')
     expect(within(submenu).getByRole('link', { name: 'Documents' })).toHaveAttribute('href', '/admin/documents')
     const profiles = [...submenu.children][2].querySelector('ul')
-    expect(linkNames(profiles)).toEqual(['Formateurs', 'Stagiaires'])
+    expect(linkNames(profiles)).toEqual(['Stagiaires', 'Formateurs'])
     expect(within(profiles).getByRole('link', { name: 'Formateurs' })).toHaveAttribute('href', '/admin/formateurs')
     expect(within(profiles).getByRole('link', { name: 'Stagiaires' })).toHaveAttribute('href', '/admin/stagiaires')
   })
