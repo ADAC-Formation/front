@@ -82,7 +82,7 @@ describe('AccountFormPage — création', () => {
     await submit()
     expect(await screen.findByText('Le nom est obligatoire.')).toBeInTheDocument()
     expect(screen.getByText('Le prénom est obligatoire.')).toBeInTheDocument()
-    expect(screen.getByText("L'adresse e-mail n'est pas valide.")).toBeInTheDocument()
+    expect(screen.getByText("L'adresse e-mail n'est pas valide (exemple : nom@exemple.fr).")).toBeInTheDocument()
     expect(calls.count).toBe(0)
   })
 

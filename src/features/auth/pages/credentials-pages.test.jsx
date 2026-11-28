@@ -153,7 +153,7 @@ describe('ForgotPasswordPage', () => {
     renderPage('/mot-de-passe-oublie')
     await userEvent.type(screen.getByLabelText('Adresse e-mail'), 'pas-un-email')
     await submit()
-    expect(await screen.findByText("L'adresse e-mail n'est pas valide.")).toBeInTheDocument()
+    expect(await screen.findByText("L'adresse e-mail n'est pas valide (exemple : nom@exemple.fr).")).toBeInTheDocument()
     expect(calls.count).toBe(0)
   })
 

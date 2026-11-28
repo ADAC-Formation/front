@@ -77,6 +77,7 @@
 
 .toolbar {
   display: flex;
+  flex-wrap: wrap; /* RGAA 10.4 : texte à 200 % */
   align-items: center;
   gap: 0.75rem;
 
@@ -133,6 +134,8 @@
 }
 
 .sortContainer select {
+  /* RGAA 10.11 : peut rétrécir sous la largeur de sa plus longue option (320 px, texte à 200 %). */
+  min-width: 0;
   height: 46px;
   padding: 0 2rem 0 0.75rem;
 

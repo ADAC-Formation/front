@@ -3,6 +3,7 @@ import Alert from '../components/atoms/Alert/Alert'
 import FormButton from '../components/atoms/FormButton/FormButton'
 import BackButton from '../components/molecules/BackButton/BackButton'
 import { reloadPage } from './reloadPage'
+import { usePageTitle } from './usePageTitle'
 import styles from './RouteError.module.css'
 
 // Écran d'erreur de route : remplace l'écran du routeur (en anglais). Cas principal : le code d'une
@@ -10,8 +11,10 @@ import styles from './RouteError.module.css'
 // l'onglet était ouvert). Recharger l'application récupère la nouvelle version.
 const RouteError = () => {
   const error = useRouteError()
+  const notFound = isRouteErrorResponse(error) && error.status === 404
+  usePageTitle(notFound ? 'Page introuvable' : 'Erreur de chargement')
 
-  if (isRouteErrorResponse(error) && error.status === 404) {
+  if (notFound) {
     return (
       <main className={styles.page}>
         <h1>Page introuvable</h1>

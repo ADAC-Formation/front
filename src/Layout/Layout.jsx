@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Outlet, useNavigation } from "react-router";
 import { SiteHeader } from '../components/organisms/Header/Header';
 import { SiteFooter } from '../components/organisms/Footer/Footer';
@@ -17,13 +18,31 @@ const NavigationStatus = () => {
   );
 };
 
+// Lien d'évitement (RGAA 12.7) : premier élément atteint au clavier, visible au focus. Il donne le focus au
+// contenu principal sans changer l'adresse (un « #contenu » ajouterait une entrée d'historique au routeur).
+const SkipLink = ({ targetRef }) => (
+  <a
+    href="#contenu"
+    className={styles.skipLink}
+    onClick={(event) => {
+      event.preventDefault();
+      // `focus()` fait aussi défiler la page jusqu'au contenu.
+      targetRef.current?.focus();
+    }}
+  >
+    Aller au contenu
+  </a>
+);
+
 const Layout = () => {
+  const mainRef = useRef(null);
   return (
     <div className={styles.layout}>
+        <SkipLink targetRef={mainRef} />
         <Logo/>
         <SiteHeader/>
         <NavigationStatus />
-        <main>
+        <main id="contenu" ref={mainRef} tabIndex={-1}>
             <Outlet />
         </main>
         <SiteFooter />

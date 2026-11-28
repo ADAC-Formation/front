@@ -121,6 +121,7 @@
 
 .details {
   display: flex;
+  flex-wrap: wrap; /* RGAA 10.4 : texte à 200 % */
   align-items: center;
 
   gap: 1.5rem;
@@ -190,6 +191,11 @@
 
   .categoryBar {
     margin-right: 0.75rem;
+  }
+
+  /* RGAA 10.11 : une longue date passe à la ligne au lieu de faire défiler la page (320 px). */
+  .detail {
+    white-space: normal;
   }
 
   .details {

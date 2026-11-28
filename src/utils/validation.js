@@ -13,7 +13,8 @@ export function validateRequired(value, label) {
 export function validateEmail(value) {
   const email = value.trim()
   if (email === '') return "L'adresse e-mail est obligatoire."
-  return EMAIL_PATTERN.test(email) ? null : "L'adresse e-mail n'est pas valide."
+  // RGAA 11.11 : le message suggère le format attendu.
+  return EMAIL_PATTERN.test(email) ? null : "L'adresse e-mail n'est pas valide (exemple : nom@exemple.fr)."
 }
 
 export function validatePassword(value) {

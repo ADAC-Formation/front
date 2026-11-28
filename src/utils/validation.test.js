@@ -25,7 +25,7 @@ describe('validateEmail', () => {
   it.each(['abc', 'abc@', '@exemple.fr', 'a b@exemple.fr', 'abc@exemple'])(
     'refuse %s',
     (value) => {
-      expect(validateEmail(value)).toBe("L'adresse e-mail n'est pas valide.")
+      expect(validateEmail(value)).toBe("L'adresse e-mail n'est pas valide (exemple : nom@exemple.fr).")
     },
   )
   it('accepte un e-mail valide, avec espaces autour', () => {
