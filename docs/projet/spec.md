@@ -229,7 +229,7 @@ Source : point 10 des notes ADAC, décisions J1–J10 (`decisions-inscriptions.m
 Décisions : G19 à G33 (`docs/decisions/decisions-documents.md`). Back : TICKET-052 (PR #27).
 
 ### Gestion > Documents (chargée de formation seulement)
-- [x] « Gestion » montre Formations, Documents et Profils (Formateurs et Stagiaires) ; le formateur ne voit ni la tuile Documents ni `/admin/documents`.
+- [x] « Gestion » montre Formations, Documents et Profils (liste des stagiaires, liste des formateurs ; création depuis chaque liste, G32 révisée) ; le formateur ne voit ni la tuile Documents ni `/admin/documents`.
 - [x] Liste des types triée par nom : « Sensible », portée, délai, « Fourni par », état actif ou désactivé ; liste vide et erreur avec « Réessayer ».
 - [x] Création et modification : nom, aide, sensible, portée (toutes les formations ou des catégories), délai, formats, « Fourni par » ; validation en ligne sans appel, `409` sous « Nom » ; texte « s'applique aux formations en cours ».
 - [x] Désactivation avec confirmation, réactivation sans ; jamais de suppression.

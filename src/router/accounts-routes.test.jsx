@@ -98,13 +98,14 @@ describe('routes des comptes', () => {
 })
 
 describe('menu Gestion', () => {
-  it('propose les liens de création des comptes à la chargée de formation', async () => {
+  // La tuile Profils ne mène qu'aux listes : la création d'un compte se fait depuis chaque liste.
+  it('mène la chargée de formation aux listes des comptes, sans lien de création', async () => {
     mockSession('SUPER_ADMIN')
     renderApp('/admin/gestion')
     await screen.findByRole('heading', { name: 'Gestion' })
     const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
-    expect(hrefs).toContain('/admin/formateurs/nouveau')
-    expect(hrefs).toContain('/admin/stagiaires/nouveau')
+    expect(hrefs).not.toContain('/admin/formateurs/nouveau')
+    expect(hrefs).not.toContain('/admin/stagiaires/nouveau')
     expect(hrefs).toContain('/admin/formateurs')
     expect(hrefs).toContain('/admin/stagiaires')
   })

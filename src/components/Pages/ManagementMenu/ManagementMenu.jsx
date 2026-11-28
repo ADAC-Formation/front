@@ -29,28 +29,15 @@ const documentsTile = {
   listPath: "/admin/documents",
 };
 
-const profilesSections = [
-  {
-    label: "Formateurs",
-    createLabel: "Créer un nouveau profil",
-    listLabel: "Consulter profils existants",
-    createPath: "/admin/formateurs/nouveau",
-    listPath: "/admin/formateurs",
-  },
-  {
-    label: "Stagiaires",
-    createLabel: "Créer un nouveau profil",
-    listLabel: "Consulter profils existants",
-    createPath: "/admin/stagiaires/nouveau",
-    listPath: "/admin/stagiaires",
-  },
-];
-
+// Profils : les deux listes ; la création d'un profil se fait depuis chaque liste.
 const profilesTile = {
   label: "Profils",
   icon: <Users />,
   color: "var(--color-amber)",
-  sections: profilesSections,
+  lists: [
+    { label: "Liste des stagiaires", path: "/admin/stagiaires" },
+    { label: "Liste des formateurs", path: "/admin/formateurs" },
+  ],
 };
 
 // Création, import et catalogue des documents : chargée de formation seulement (le formateur consulte,
@@ -63,10 +50,7 @@ const ManagementMenu = () => {
     ? [formationsTile, documentsTile, profilesTile]
     : [
         { ...formationsTile, createPath: undefined, managePath: undefined },
-        {
-          ...profilesTile,
-          sections: profilesSections.map((section) => ({ ...section, createPath: undefined })),
-        },
+        profilesTile,
       ];
 
   return (

@@ -52,46 +52,25 @@ describe('ManagementMenu', () => {
       )
       const titles = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
       expect(titles).toEqual(['Formations', 'Profils'])
-      expect(await screen.findAllByRole('link', { name: 'Consulter profils existants' })).toHaveLength(2)
       expect(screen.queryByRole('link', { name: /^Créer/ })).not.toBeInTheDocument()
       expect(screen.queryByRole('link', { name: /type de document|types existants/i })).not.toBeInTheDocument()
     })
   })
 
+  // Profils : deux liens de liste, comme les autres tuiles ; la création se fait depuis chaque liste.
   describe('tuile Profils', () => {
-    it('regroupe les sections Formateurs et Stagiaires avec leurs liens', async () => {
-      renderMenu('SUPER_ADMIN')
-      await screen.findByRole('heading', { level: 2, name: 'Documents' })
-      const profiles = within(tile('Profils'))
-
-      const formateurs = within(profiles.getByRole('group', { name: 'Formateurs' }))
-      expect(formateurs.getByRole('link', { name: 'Créer un nouveau profil' })).toHaveAttribute(
-        'href',
-        '/admin/formateurs/nouveau',
-      )
-      expect(formateurs.getByRole('link', { name: 'Consulter profils existants' })).toHaveAttribute(
-        'href',
-        '/admin/formateurs',
-      )
-
-      const stagiaires = within(profiles.getByRole('group', { name: 'Stagiaires' }))
-      expect(stagiaires.getByRole('link', { name: 'Créer un nouveau profil' })).toHaveAttribute(
-        'href',
-        '/admin/stagiaires/nouveau',
-      )
-      expect(stagiaires.getByRole('link', { name: 'Consulter profils existants' })).toHaveAttribute(
-        'href',
-        '/admin/stagiaires',
-      )
-    })
-
-    it('le formateur consulte les deux listes sans créer', async () => {
-      renderMenu('ADMIN')
+    it.each(['SUPER_ADMIN', 'ADMIN'])('%s : « Liste des stagiaires » et « Liste des formateurs », sans création', async (role) => {
+      renderMenu(role)
       await screen.findByRole('heading', { level: 2, name: 'Profils' })
       const profiles = within(tile('Profils'))
-      expect(profiles.getByRole('group', { name: 'Formateurs' })).toBeInTheDocument()
-      expect(profiles.getByRole('group', { name: 'Stagiaires' })).toBeInTheDocument()
-      expect(profiles.queryByRole('link', { name: 'Créer un nouveau profil' })).not.toBeInTheDocument()
+      expect(profiles.getAllByRole('link').map((link) => link.textContent)).toEqual([
+        'Liste des stagiaires',
+        'Liste des formateurs',
+      ])
+      expect(profiles.getByRole('link', { name: 'Liste des stagiaires' })).toHaveAttribute('href', '/admin/stagiaires')
+      expect(profiles.getByRole('link', { name: 'Liste des formateurs' })).toHaveAttribute('href', '/admin/formateurs')
+      expect(profiles.queryByRole('group')).not.toBeInTheDocument()
+      expect(profiles.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
     })
   })
 

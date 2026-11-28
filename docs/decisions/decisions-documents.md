@@ -239,6 +239,7 @@ Suite du thème : mêmes composants et règles de fichier que 027 (G4), dépôt 
 - **Pourquoi** : trois entrées lisibles au lieu de quatre, et le catalogue des pièces trouve sa place à côté des formations et des profils.
 - **Alternatives écartées** : une page intermédiaire entre « Profils » et les deux listes (un clic de plus, nouvelle route) ; deux tuiles Formateurs et Stagiaires conservées avec « Documents » ajouté (quatre tuiles, pas de regroupement) ; catalogue en lecture seule pour le formateur.
 - **Conséquence** : `ManagementMenu` et `ManagementTiles` changent (une tuile à deux sections) ; le plan du site (`SiteMapPage`) et les tests de la page Gestion suivent ; nouvelle route pour le catalogue (chemin fixé au plan de la tranche 1, G31).
+- **Révision du 2026-11-28 (Manon)** : la tuile **Profils** n'a plus de sections ni de « Créer un nouveau profil » : deux liens seulement, comme les autres tuiles, « Liste des stagiaires » (`/admin/stagiaires`) et « Liste des formateurs » (`/admin/formateurs`), identiques pour la chargée de formation et le formateur. La création d'un profil se fait depuis chaque liste (bouton de la page). Le menu principal (D69) reprend la même structure sous « Gestion ».
 
 ## G33 — Pas d'« obligatoire / facultatif » ; « Mes documents » du stagiaire en créneaux rouges et verts
 - Date : 2026-11-21 · décision de Manon, en cours de la tranche « catalogue ».
