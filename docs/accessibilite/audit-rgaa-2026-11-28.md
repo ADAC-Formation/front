@@ -6,15 +6,30 @@
 
 | | Nombre |
 | --- | --- |
-| Critères conformes (C) | 63 |
-| Critères non conformes (NC) | 8 |
-| Critères non applicables (NA) | 34 |
-| Critère non testé | 1 (8.2, validité du code) |
-| **Taux de conformité** (C ÷ (C + NC)) | **88,7 %** (63 ÷ 71) |
+| | Audit initial | Après corrections (même jour) |
+| --- | --- | --- |
+| Critères conformes (C) | 64 | 71 |
+| Critères non conformes (NC) | 7 | 0 |
+| Critères non applicables (NA) | 34 | 34 |
+| Critère non testé | 1 (8.2, validité du code) | 1 (8.2) |
+| **Taux de conformité** (C ÷ (C + NC)) | **90,1 %** (64 ÷ 71) | **100 %** des critères testés |
 
-**Statut : partiellement conforme** (au moins 50 % des critères respectés, moins de 100 %).
+**Statut de l'audit initial : partiellement conforme.** Après corrections, les 71 critères testés sont conformes ; le portail ne peut pas encore être déclaré **totalement** conforme tant que le critère 8.2 et le test au lecteur d'écran (`test-lecteur-ecran.md`) restent à faire.
 
-Le taux exclut le critère 8.2, non testé (voir « Limites »). Compté non conforme, il donnerait 87,5 %.
+Le taux exclut le critère 8.2, non testé (voir « Limites »).
+
+> **Rectificatif (même jour).** La première version de ce rapport comptait 8 non-conformités (88,7 %). Le critère 11.1 était un faux positif du relevé automatique : le champ fichier de la zone de dépôt est déjà masqué aux technologies d'assistance (`aria-hidden`, hors tabulation), derrière son bouton « Choisir des fichiers ». Il est conforme.
+
+## Suivi des corrections (2026-11-28, branche `feature/rgaa-fixes`, D69)
+
+| Critère | Correction | Vérifié |
+| --- | --- | --- |
+| 8.6 | Titre propre à chaque page, « <page> – ADAC Formations » (`handle.title` des routes, `usePageTitle`), y compris « Page introuvable » | Tests ; 15 pages de l'échantillon dans Chrome |
+| 12.7 | Lien « Aller au contenu », premier élément au clavier, visible au focus, focus donné à `main` sans changer l'adresse | Tests ; Chrome à 1280 et 390 px, mode sombre |
+| 12.1 | Menu de navigation principal en haut à gauche (`nav` « Menu principal », page en cours en `aria-current`), en plus du plan du site | Tests (dont jest-axe) ; Chrome de 320 à 1440 px : aucun chevauchement |
+| 10.4, 10.11 | Liste des formations : barre d'outils et détails des cartes passent à la ligne, listes déroulantes rétrécissables | Chrome : aucun défilement horizontal à 320 et 390 px, ni à 200 % sur 1280 px |
+| 11.10 | « (obligatoire) » ou « (facultatif) » à côté de chaque étiquette ; attribut `required` sur chaque champ obligatoire | Tests (liste de tous les champs) ; formulaires dans Chrome |
+| 11.11 | « L'adresse e-mail n'est pas valide (exemple : nom@exemple.fr). » | Tests |
 
 ## Méthode
 
@@ -47,7 +62,7 @@ Le taux exclut le critère 8.2, non testé (voir « Limites »). Compté non con
 
 La page « Accessibilité » (déclaration) n'existe pas encore : elle n'a pas pu être auditée.
 
-## Non-conformités et corrections proposées
+## Non-conformités relevées et corrections proposées (audit initial)
 
 | Critère | Constat | Pages | Correction proposée |
 | --- | --- | --- | --- |
@@ -56,7 +71,6 @@ La page « Accessibilité » (déclaration) n'existe pas encore : elle n'a pas p
 | **12.1** Deux systèmes de navigation | Seul le plan du site (menu Accessibilité) est présent sur toutes les pages ; pas de menu de navigation permanent ni de moteur de recherche. Les tuiles de l'accueil et les liens « Retour » ne comptent pas comme menu. | toutes | **Décision de design** : menu de navigation principal (`nav`) dans l'en-tête, ou moteur de recherche. |
 | **10.11** Affichage à 320 px | Liste des formations : les listes « Catégorie » et « Organiser par » mesurent 395 px (option la plus longue) ; la page défile horizontalement. | P06 | Même correction que le sélecteur de formations (NOTES-26) : largeur en pourcentage, `min-width: 0`. |
 | **10.4** Texte agrandi à 200 % | Même cause que 10.11 sur la liste des formations. | P06 | Corrigé par la même modification. |
-| **11.1** Étiquette de champ | La zone de dépôt de documents contient un champ fichier sans étiquette (hors de la tabulation, mais trouvé par un lecteur d'écran). | P07 | Masquer ce champ aux technologies d'assistance (le bouton « Choisir un fichier » de chaque créneau reste l'accès) ou lui donner une étiquette. |
 | **11.10** Contrôle de saisie | Les champs obligatoires ne sont signalés qu'après l'envoi (message d'erreur) ; aucune indication visible avant (mention « obligatoire » ou astérisque expliqué). | P01, P02, P08, P12, P14 | **Décision de design** : mention « (obligatoire) » dans l'étiquette, ou phrase « Tous les champs sont obligatoires sauf mention contraire » en tête de formulaire. |
 | **11.11** Suggestions de correction | « L'adresse e-mail n'est pas valide. » ne donne pas le format attendu (les messages du mot de passe, eux, donnent la règle). | P01, P02, P12 | Ajouter un exemple : « L'adresse e-mail n'est pas valide (exemple : nom@exemple.fr). » |
 
@@ -176,7 +190,7 @@ Légende : **C** conforme · **NC** non conforme · **NA** non applicable · **N
 
 | Critère | Statut | Note |
 | --- | :-: | --- |
-| 11.1 Champ avec étiquette | **NC** | P07 : champ fichier de la zone de dépôt sans étiquette. Tous les autres champs ont une étiquette. |
+| 11.1 Champ avec étiquette | C | Tous les champs ont une étiquette. Le champ fichier de la zone de dépôt (P07) est masqué aux technologies d'assistance derrière son bouton (rectificatif : relevé d'abord à tort comme non conforme). |
 | 11.2 Étiquette pertinente | C | |
 | 11.3 Étiquettes cohérentes entre pages | C | « Adresse e-mail », « Mot de passe », « Organiser par : »… |
 | 11.4 Étiquette et champ accolés | C | 7 à 34 px. |

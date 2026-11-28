@@ -4,7 +4,7 @@
 > 1. **L'ADAC confirme si la loi l'oblige** (article 47 de la loi n° 2005-102 du 11 février 2005 : organismes publics, organismes chargés d'une mission de service public, grandes entreprises). Si elle n'est pas concernée, la déclaration reste possible et volontaire : retirer alors la phrase d'engagement légal.
 > 2. Les **valeurs entre crochets** sont renseignées par l'ADAC (jamais inventées, comme pour les mentions légales, D65).
 > 3. Les **voies de recours** et la formulation sont relues sur le modèle officiel en vigueur (accessibilite.numerique.gouv.fr).
-> 4. Idéalement, les non-conformités faciles sont corrigées d'abord et l'audit refait : le taux change.
+> 4. Les 7 non-conformités de l'audit initial sont corrigées (2026-11-28, D69). Avant publication : passer le critère 8.2 et le test au lecteur d'écran, puis fixer l'état de conformité ci-dessous.
 > 5. La déclaration est publiée sur une page « Accessibilité » du portail, avec la mention « Accessibilité : partiellement conforme » dans le pied de page de chaque page.
 
 ---
@@ -17,13 +17,13 @@ Cette déclaration d'accessibilité s'applique au **portail de formation de l'AD
 
 ### État de conformité
 
-Le portail de formation de l'ADAC est **partiellement conforme** avec le référentiel général d'amélioration de l'accessibilité (RGAA), version 4.1.2, en raison des non-conformités énumérées ci-dessous.
+Le portail de formation de l'ADAC est **[totalement / partiellement] conforme** avec le référentiel général d'amélioration de l'accessibilité (RGAA), version 4.1.2. *[À fixer après le critère 8.2 et le test au lecteur d'écran : « totalement » si rien n'est relevé.]*
 
 ### Résultats des tests
 
 L'audit de conformité réalisé par [l'équipe de développement du portail] révèle que :
 
-- **88,7 %** des critères du RGAA 4.1.2 applicables sont respectés (63 critères conformes sur 71 applicables) ;
+- **100 %** des critères du RGAA 4.1.2 applicables et testés sont respectés (71 critères conformes sur 71) ;
 - 34 critères ne sont pas applicables (pas de vidéo, de son, de cadre ni de CAPTCHA sur le portail) ;
 - 1 critère reste à vérifier (validité du code source, critère 8.2).
 
@@ -31,13 +31,7 @@ L'audit de conformité réalisé par [l'équipe de développement du portail] r�
 
 ### Non-conformités
 
-- Les pages ont toutes le même titre, ce qui ne permet pas de les distinguer (critère 8.6).
-- Il n'existe pas de lien permettant d'aller directement au contenu principal (critère 12.7).
-- Le portail ne propose qu'un seul système de navigation commun à toutes les pages, le plan du site (critère 12.1).
-- Sur la liste des formations, les listes de tri et de catégorie dépassent de l'écran sur un petit écran ou avec un texte agrandi (critères 10.4 et 10.11).
-- La zone de dépôt de documents contient un champ sans étiquette (critère 11.1).
-- Les champs obligatoires ne sont signalés qu'après l'envoi du formulaire (critère 11.10).
-- Le message d'erreur d'une adresse e-mail invalide n'indique pas le format attendu (critère 11.11).
+Aucune relevée après les corrections du 28 novembre 2026. *[À compléter avec ce que révéleraient le critère 8.2 et le test au lecteur d'écran.]*
 
 ### Dérogations pour charge disproportionnée
 

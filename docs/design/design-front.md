@@ -149,6 +149,12 @@ Base : `rem` / multiples de 4 px. Valeurs courantes observées :
 - Hauteur 43 px, bordure `--input` (≥ 3:1, D68), rayon 14 px, fond `--card`
 - Focus : bordure `--ring` · Placeholder : `--muted-foreground`
 - Libellé au-dessus du champ : écart `--label-gap` (0,625rem, NOTES-15), aussi dans `GroupFilters` et la recherche de `CheckboxPicker`
+- Mention « (obligatoire) » ou « (facultatif) » sur la ligne du libellé : 0,8125rem, `--muted-foreground`, hors du `label` et masquée aux lecteurs d'écran ; le champ obligatoire porte `required` (D69)
+
+### Menu principal (`organisms/MainMenu`, D69)
+- En haut à gauche, en miroir de la bulle de l'en-tête : bouton rond 3,25rem, `--card`, bordure `--border`, ombre de la bulle ; « ≡ Menu » à partir de 1024 px, ≡ seul au-dessous
+- Panneau : carte arrondie 20px, liens 1rem ; page en cours en gras sur `--muted` avec un filet `--color-action` à gauche
+- Fixé à partir de 1024 px, défile avec la page au-dessous ; personne connectée seulement
 
 ### En-tête (`organisms/Header`)
 - En haut à droite : déconnexion (icône seule, libellé au survol et au focus dès 640 px), cloche, mode sombre, accessibilité
