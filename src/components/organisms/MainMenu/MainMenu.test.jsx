@@ -15,9 +15,12 @@ function renderMenu(role, route = '/') {
 
 const openMenu = async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Menu' }))
-  return screen.getByRole('list')
+  return screen.getAllByRole('list')[0]
 }
+// Rubriques de premier niveau seulement (les sous-rubriques de « Gestion » sont dans une liste imbriquée).
+const topLevelNames = (list) => [...list.children].map((item) => item.firstElementChild.textContent)
 const linkNames = (list) => within(list).getAllByRole('link').map((link) => link.textContent)
+const submenuOf = (list, name) => within(list).getByRole('link', { name }).closest('li').querySelector('ul')
 
 describe('MainMenu', () => {
   it('n’apparaît pas sans session (pages publiques)', async () => {
@@ -36,13 +39,35 @@ describe('MainMenu', () => {
     expect(button).toHaveAttribute('aria-controls', list.closest('[id]').id)
     expect(linkNames(list)).toEqual(['Accueil', 'Formations', 'Messages', 'Notifications', 'Profil'])
     expect(within(list).getByRole('link', { name: 'Profil' })).toHaveAttribute('href', '/profile')
+    expect(screen.getAllByRole('list')).toHaveLength(1)
   })
 
-  it.each(['SUPER_ADMIN', 'ADMIN'])('%s : ajoute « Gestion »', async (role) => {
+  // Les formations se gèrent sous « Gestion » : pas de rubrique « Formations » de premier niveau pour ces rôles.
+  it.each(['SUPER_ADMIN', 'ADMIN'])('%s : « Gestion » juste sous Accueil, puis Messages, Notifications, Profil', async (role) => {
     renderMenu(role)
     const list = await openMenu()
-    expect(linkNames(list)).toEqual(['Accueil', 'Formations', 'Messages', 'Notifications', 'Profil', 'Gestion'])
+    expect(topLevelNames(list)).toEqual(['Accueil', 'Gestion', 'Messages', 'Notifications', 'Profil'])
     expect(within(list).getByRole('link', { name: 'Gestion' })).toHaveAttribute('href', '/admin/gestion')
+  })
+
+  // Sous « Gestion », les rubriques de la page Gestion (G32) : Formations, Documents, Profils (Formateurs, Stagiaires).
+  it('chargée de formation : sous « Gestion », Formations, Documents et Profils (Formateurs, Stagiaires)', async () => {
+    renderMenu('SUPER_ADMIN')
+    const submenu = submenuOf(await openMenu(), 'Gestion')
+    expect(topLevelNames(submenu)).toEqual(['Formations', 'Documents', 'Profils'])
+    expect(within(submenu).getByRole('link', { name: 'Formations' })).toHaveAttribute('href', '/admin/formations')
+    expect(within(submenu).getByRole('link', { name: 'Documents' })).toHaveAttribute('href', '/admin/documents')
+    const profiles = [...submenu.children][2].querySelector('ul')
+    expect(linkNames(profiles)).toEqual(['Formateurs', 'Stagiaires'])
+    expect(within(profiles).getByRole('link', { name: 'Formateurs' })).toHaveAttribute('href', '/admin/formateurs')
+    expect(within(profiles).getByRole('link', { name: 'Stagiaires' })).toHaveAttribute('href', '/admin/stagiaires')
+  })
+
+  it('formateur : sous « Gestion », pas de Documents (catalogue réservé à la chargée de formation)', async () => {
+    renderMenu('ADMIN')
+    const submenu = submenuOf(await openMenu(), 'Gestion')
+    expect(topLevelNames(submenu)).toEqual(['Formations', 'Profils'])
+    expect(within(submenu).queryByRole('link', { name: 'Documents' })).not.toBeInTheDocument()
   })
 
   it('signale la page en cours (aria-current), et seulement elle', async () => {

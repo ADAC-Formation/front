@@ -154,6 +154,7 @@ Base : `rem` / multiples de 4 px. Valeurs courantes observées :
 ### Menu principal (`organisms/MainMenu`, D69)
 - En haut à gauche, en miroir de la bulle de l'en-tête : bouton rond 3,25rem, `--card`, bordure `--border`, ombre de la bulle ; « ≡ Menu » à partir de 1024 px, ≡ seul au-dessous
 - Panneau : carte arrondie 20px, liens 1rem ; page en cours en gras sur `--muted` avec un filet `--color-action` à gauche
+- Rubriques : Accueil, Formations, Messages, Notifications, Profil pour le stagiaire ; Accueil, Gestion, Messages, Notifications, Profil pour la chargée de formation et le formateur (Gestion remplace Formations), Gestion avec ses sous-rubriques en retrait (0,9375rem, filet `--border` à gauche), comme la page Gestion (G32) : Formations (`/admin/formations`), Documents (chargée de formation seulement), Profils (intitulé sans lien, `--muted-foreground`) → Formateurs, Stagiaires
 - Fixé à partir de 1024 px, défile avec la page au-dessous ; personne connectée seulement
 
 ### En-tête (`organisms/Header`)

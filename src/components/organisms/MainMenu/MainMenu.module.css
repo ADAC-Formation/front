@@ -99,6 +99,31 @@
   list-style: none;
 }
 
+/* Sous-rubriques (Gestion → Formations, Documents, Profils → Formateurs, Stagiaires) : en retrait, avec un filet. */
+.sublist {
+  margin: 0 0 0.25rem 1rem;
+  padding: 0 0 0 0.5rem;
+
+  border-left: 1px solid var(--border);
+
+  list-style: none;
+}
+
+.sublist .link,
+.group {
+  padding-block: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+/* Intitulé sans page (« Profils ») : pas un lien, donc ni survol ni pointeur. */
+.group {
+  display: block;
+  padding-inline: 1rem;
+
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+
 .link {
   display: block;
 

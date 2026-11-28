@@ -2,17 +2,61 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { Menu, X } from 'lucide-react'
 import { useCurrentUser } from '../../../features/auth/hooks'
-import { MANAGEMENT_ROLES } from '../../../utils/roles'
+import { MANAGEMENT_ROLES, ROLES } from '../../../utils/roles'
 import styles from './MainMenu.module.css'
 
-const SECTIONS = [
-  { to: '/', label: 'Accueil', end: true },
-  { to: '/formations', label: 'Formations' },
+const HOME = { to: '/', label: 'Accueil', end: true }
+const FORMATIONS = { to: '/formations', label: 'Formations' }
+const COMMON_SECTIONS = [
   { to: '/messages', label: 'Messages' },
   { to: '/notifications', label: 'Notifications' },
   { to: '/profile', label: 'Profil' },
 ]
-const MANAGEMENT = { to: '/admin/gestion', label: 'Gestion' }
+
+// Sous « Gestion », les rubriques de la page Gestion (G32). « Profils » n'a pas de page à lui : c'est un intitulé
+// qui regroupe Formateurs et Stagiaires. Documents (catalogue des types) : chargée de formation seulement.
+const MANAGEMENT_FORMATIONS = { to: '/admin/formations', label: 'Formations' }
+const MANAGEMENT_DOCUMENTS = { to: '/admin/documents', label: 'Documents' }
+const MANAGEMENT_PROFILES = {
+  label: 'Profils',
+  children: [
+    { to: '/admin/formateurs', label: 'Formateurs' },
+    { to: '/admin/stagiaires', label: 'Stagiaires' },
+  ],
+}
+
+const managementSection = (role) => ({
+  to: '/admin/gestion',
+  label: 'Gestion',
+  children:
+    role === ROLES.SUPER_ADMIN
+      ? [MANAGEMENT_FORMATIONS, MANAGEMENT_DOCUMENTS, MANAGEMENT_PROFILES]
+      : [MANAGEMENT_FORMATIONS, MANAGEMENT_PROFILES],
+})
+
+// Chargée de formation et formateur : « Gestion » prend la place de « Formations » (qu'elle contient), juste sous Accueil.
+const sectionsFor = (role) =>
+  MANAGEMENT_ROLES.includes(role)
+    ? [HOME, managementSection(role), ...COMMON_SECTIONS]
+    : [HOME, FORMATIONS, ...COMMON_SECTIONS]
+
+// Une liste de rubriques ; une rubrique à sous-rubriques porte une liste imbriquée, en retrait.
+const MenuList = ({ items, nested = false, onNavigate }) => (
+  <ul className={nested ? styles.sublist : styles.list}>
+    {items.map(({ to, label, end, children }) => (
+      <li key={to ?? label}>
+        {to ? (
+          <NavLink to={to} end={end} className={styles.link} onClick={onNavigate}>
+            {label}
+          </NavLink>
+        ) : (
+          <span className={styles.group}>{label}</span>
+        )}
+        {children && <MenuList items={children} nested onNavigate={onNavigate} />}
+      </li>
+    ))}
+  </ul>
+)
 
 // Menu de navigation principal (RGAA 12.1) : bouton « Menu » en haut à gauche, qui déroule les rubriques du
 // rôle ; la page en cours porte `aria-current="page"`. Personne connectée seulement. Se ferme sur Échap (le
@@ -53,8 +97,6 @@ const MainMenu = () => {
 
   if (!user) return null
 
-  const sections = MANAGEMENT_ROLES.includes(user.role) ? [...SECTIONS, MANAGEMENT] : SECTIONS
-
   return (
     <nav ref={navRef} className={styles.nav} aria-label="Menu principal">
       <button
@@ -71,15 +113,7 @@ const MainMenu = () => {
 
       {isOpen && (
         <div id={panelId} className={styles.panel}>
-          <ul className={styles.list}>
-            {sections.map(({ to, label, end }) => (
-              <li key={to}>
-                <NavLink to={to} end={end} className={styles.link} onClick={() => setIsOpen(false)}>
-                  {label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          <MenuList items={sectionsFor(user.role)} onNavigate={() => setIsOpen(false)} />
         </div>
       )}
     </nav>
