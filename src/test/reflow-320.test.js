@@ -23,6 +23,16 @@ describe('Liste des formations, texte à 200 % (RGAA 10.4)', () => {
 })
 
 describe('Liste des formations à 320 px (RGAA 10.11)', () => {
+  // En colonne, `flex-wrap: wrap` dimensionne chaque ligne à son contenu, pas à l'écran : les champs
+  // s'élargissaient à 486 px sur un écran de 390 px (vu au passage visuel du menu principal).
+  it('en colonne sur petit écran, la barre d’outils ne passe pas en mode « à la ligne »', () => {
+    const css = stripComments(cssSheets['src/features/formations/pages/FormationPages.module.css'])
+    const small = css.match(/@media\s*\(max-width:\s*639px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? ''
+    const toolbar = small.match(/\.toolbar\s*\{([^}]*)\}/)?.[1]
+    expect(toolbar).toMatch(/flex-direction\s*:\s*column/)
+    expect(toolbar).toMatch(/flex-wrap\s*:\s*nowrap/)
+  })
+
   it('les listes déroulantes de la barre d’outils peuvent rétrécir (min-width: 0)', () => {
     const select = rules('src/features/formations/pages/FormationPages.module.css').find(
       (r) => r.selector.trim() === '.sortContainer select' && /height/.test(r.body),

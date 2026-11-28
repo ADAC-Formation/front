@@ -3,6 +3,7 @@ import { Outlet, useNavigation } from "react-router";
 import { SiteHeader } from '../components/organisms/Header/Header';
 import { SiteFooter } from '../components/organisms/Footer/Footer';
 import Logo from '../components/atoms/Logo/Logo';
+import MainMenu from '../components/organisms/MainMenu/MainMenu';
 import { FeedbackButton } from '../features/feedback/components/FeedbackButton';
 import styles from "./Layout.module.css"
 
@@ -39,6 +40,8 @@ const Layout = () => {
   return (
     <div className={styles.layout}>
         <SkipLink targetRef={mainRef} />
+        {/* Menu de navigation principal en haut à gauche (RGAA 12.1), personne connectée seulement. */}
+        <MainMenu />
         <Logo/>
         <SiteHeader/>
         <NavigationStatus />

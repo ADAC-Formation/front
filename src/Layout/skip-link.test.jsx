@@ -5,7 +5,8 @@ import { RouterProvider, createMemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routes } from '../router/router'
 import { ThemeProvider } from '../context/ThemeProvider'
-import { mockNoSession } from '../test/session'
+import { mockNoSession, mockSession } from '../test/session'
+import { mockNotificationApi } from '../test/notifications'
 import { cssSheets, rulesOf, stripComments } from '../test/css-sheets'
 
 function renderApp(path) {
@@ -36,6 +37,19 @@ describe('Lien d’évitement (RGAA 12.7)', () => {
     // Le focus change sans changer d'adresse (pas de « #contenu » dans l'URL du routeur).
     expect(router.state.location.pathname).toBe('/mentions-legales')
     expect(router.state.location.hash).toBe('')
+  })
+
+  it('connecté : le menu principal suit le lien d’évitement, avant l’en-tête (RGAA 12.1, 12.8)', async () => {
+    mockSession('STAGIAIRE')
+    mockNotificationApi()
+    renderApp('/mentions-legales')
+    await screen.findByRole('navigation', { name: 'Menu principal' })
+    await userEvent.tab()
+    expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus()
+    await userEvent.tab()
+    expect(document.activeElement.closest('header')).not.toBeNull()
   })
 
   it('reste hors de l’écran tant qu’il n’a pas le focus, et apparaît au focus', () => {

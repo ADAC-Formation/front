@@ -459,6 +459,8 @@
   .toolbar {
     align-items: stretch;
     flex-direction: column;
+    /* En colonne, le mode « à la ligne » dimensionnerait chaque ligne à son contenu, pas à l’écran. */
+    flex-wrap: nowrap;
   }
 
   .sortContainer {
