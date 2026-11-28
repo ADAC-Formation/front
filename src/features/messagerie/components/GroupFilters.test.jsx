@@ -28,6 +28,25 @@ const render = (props) => renderWithProviders(<Harness {...props} />)
 const radioNames = () => screen.getAllByRole('radio').map((radio) => radio.getAttribute('aria-label') ?? radio.labels[0].textContent)
 
 describe('GroupFilters', () => {
+  // RGAA 11.10 : le choix de la formation et la sélection libre sont obligatoires, et le disent avant l'envoi.
+  describe('obligatoire, avant l’envoi (RGAA 11.10)', () => {
+    it('« Formation concernée » est obligatoire : mention visible, attribut required, nom inchangé', async () => {
+      mockFormationList()
+      render({ user: USERS.SUPER_ADMIN })
+      const select = await screen.findByRole('combobox', { name: 'Formation concernée' })
+      expect(select).toBeRequired()
+      expect(select.closest('div').querySelector('[aria-hidden="true"]')).toHaveTextContent('(obligatoire)')
+    })
+
+    it('« Sélection libre » : la liste des stagiaires est marquée obligatoire', async () => {
+      mockFormationList()
+      mockAccountList('stagiaires', STAGIAIRES)
+      render({ user: USERS.SUPER_ADMIN, initial: { type: 'MANUAL', formationId: '', userIds: [] } })
+      const group = await screen.findByRole('group', { name: 'Stagiaires' })
+      expect(group.querySelector('legend [aria-hidden="true"]')).toHaveTextContent('(obligatoire)')
+    })
+  })
+
   describe('types de filtre selon le rôle', () => {
     it('propose « Formation » puis « Sélection libre » à la chargée de formation (plus « Documents manquants », NOTES-17)', () => {
       mockFormationList()

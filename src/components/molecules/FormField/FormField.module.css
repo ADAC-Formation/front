@@ -9,3 +9,16 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+/* RGAA 11.10 : mention « (obligatoire) » ou « (facultatif) » sur la ligne de l’étiquette. */
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4rem;
+}
+
+.necessity {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}

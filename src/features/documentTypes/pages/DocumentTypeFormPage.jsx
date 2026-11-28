@@ -207,6 +207,7 @@ const DocumentTypeForm = ({ type }) => {
           {values.deadlineAnchor !== '' && (
             <FormField
               label="Nombre de jours"
+              required
               name="deadlineDays"
               inputMode="numeric"
               autoComplete="off"

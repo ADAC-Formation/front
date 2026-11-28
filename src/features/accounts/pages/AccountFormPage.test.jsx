@@ -112,6 +112,13 @@ describe('AccountFormPage — création', () => {
       expect(await screen.findByRole('checkbox', { name: PSC1 })).toBeInTheDocument()
     })
 
+    it('marque le groupe « Formations » obligatoire avant l’envoi (RGAA 11.10)', async () => {
+      mockFormationList(FORMATIONS)
+      renderForm('/admin/stagiaires/nouveau')
+      const group = await screen.findByRole('group', { name: 'Formations' })
+      expect(group.querySelector('legend [aria-hidden="true"]')).toHaveTextContent('(obligatoire)')
+    })
+
     it("n'a pas de section formations pour un formateur", async () => {
       renderForm('/admin/formateurs/nouveau')
       await screen.findByRole('heading', { level: 1 })

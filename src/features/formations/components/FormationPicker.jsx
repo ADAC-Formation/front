@@ -22,7 +22,7 @@ const categoryOptions = (formations) =>
 // `excludeIds` : formations à ne pas proposer (déjà suivies). Filtre « Catégorie » avant la recherche
 // (NOTES-26, J12). `error` : message de validation de la page (NOTES-25) ; `empty` : remplace le texte
 // « aucune formation active ».
-const FormationPicker = ({ selectedIds, onChange, excludeIds = [], legend = 'Formations', error, empty }) => {
+const FormationPicker = ({ selectedIds, onChange, excludeIds = [], legend = 'Formations', error, empty, necessity }) => {
   const { data: formations = [], isLoading, isError, refetch } = useFormations({ status: 'ACTIVE' })
 
   const proposed = formations.filter((formation) => formation.status === 'ACTIVE' && !excludeIds.includes(formation.id))
@@ -39,6 +39,7 @@ const FormationPicker = ({ selectedIds, onChange, excludeIds = [], legend = 'For
       selectedIds={selectedIds}
       onChange={onChange}
       error={error}
+      necessity={necessity}
       filter={{
         label: 'Catégorie',
         allLabel: 'Toutes les catégories',

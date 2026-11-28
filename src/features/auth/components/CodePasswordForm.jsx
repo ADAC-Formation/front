@@ -54,6 +54,7 @@ const CodePasswordForm = ({
 
       <FormField
         label="Adresse e-mail"
+        required
         type="email"
         autoComplete="email"
         error={errors.email?.message}
@@ -62,6 +63,7 @@ const CodePasswordForm = ({
 
       <FormField
         label="Code de vérification"
+        required
         inputMode="numeric"
         autoComplete="one-time-code"
         error={errors.code?.message}
@@ -70,6 +72,7 @@ const CodePasswordForm = ({
 
       <FormField
         label="Nouveau mot de passe"
+        required
         type="password"
         autoComplete="new-password"
         error={errors.password?.message}
@@ -78,6 +81,7 @@ const CodePasswordForm = ({
 
       <FormField
         label="Confirmation du mot de passe"
+        required
         type="password"
         autoComplete="new-password"
         error={errors.confirmation?.message}

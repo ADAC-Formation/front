@@ -99,6 +99,7 @@ const GroupMessageForm = ({ user }) => {
         <FormField
           as="textarea"
           label="Message"
+          required
           name="content"
           rows={6}
           error={formState.errors.content?.message}

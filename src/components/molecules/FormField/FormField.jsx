@@ -20,9 +20,16 @@ const FormField = ({
 
   return (
     <div className={styles.field}>
-      <label htmlFor={name} className={styles.label}>
-        {label}
-      </label>
+      {/* RGAA 11.10 : obligatoire ou facultatif, visible avant l'envoi. Hors du <label> et masqué aux lecteurs
+          d'écran, qui l'entendent par l'attribut `required` : le nom du champ reste l'étiquette seule. */}
+      <div className={styles.labelRow}>
+        <label htmlFor={name} className={styles.label}>
+          {label}
+        </label>
+        <span className={styles.necessity} aria-hidden="true">
+          {required ? "(obligatoire)" : "(facultatif)"}
+        </span>
+      </div>
 
       <FormInput
         as={as}

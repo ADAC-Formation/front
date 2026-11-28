@@ -105,7 +105,7 @@ const FeedbackDialog = ({ onSent, onCancel }) => {
           <div className={styles.screenshot}>
             <FormField
               type="file"
-              label="Capture d’écran (facultatif, png, jpeg ou webp, 3 Mo maximum)"
+              label="Capture d’écran (png, jpeg ou webp, 3 Mo maximum)"
               accept={FEEDBACK_IMAGE_TYPES.join(',')}
               error={errors.screenshot?.message}
               {...register('screenshot', { validate: (files) => validateFeedbackImage(files?.[0]) ?? true })}

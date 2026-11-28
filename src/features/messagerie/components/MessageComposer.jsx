@@ -44,6 +44,7 @@ const MessageComposer = ({ recipientId }) => {
       <FormField
         as="textarea"
         label="Message"
+        required
         name="content"
         rows={4}
         error={formState.errors.content?.message}

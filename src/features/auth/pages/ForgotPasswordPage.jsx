@@ -41,6 +41,7 @@ const ForgotPasswordPage = () => {
         >
           <FormField
             label="Adresse e-mail"
+            required
             type="email"
             autoComplete="email"
             error={errors.email?.message}

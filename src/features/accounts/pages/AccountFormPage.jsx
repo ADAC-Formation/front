@@ -136,6 +136,7 @@ const AccountForm = ({ config, account }) => {
             <div className={styles.fullWidth}>
               <FormationPicker
                 legend="Formations"
+                necessity="obligatoire"
                 selectedIds={formationIds}
                 onChange={setFormationIds}
                 error={formationError}

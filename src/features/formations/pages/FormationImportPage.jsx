@@ -185,6 +185,7 @@ const FormationImportPage = () => {
 
           <FormField
             label="Fichier Excel (.xlsx, 2 Mo au plus)"
+            required
             type="file"
             name="file"
             accept=".xlsx"

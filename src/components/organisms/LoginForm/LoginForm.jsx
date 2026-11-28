@@ -38,6 +38,7 @@ const LoginForm = ({
 
       <FormField
         label="Adresse e-mail"
+        required
         type="email"
         autoComplete="username"
         error={errors.email?.message}
@@ -46,6 +47,7 @@ const LoginForm = ({
 
       <FormField
         label="Mot de passe"
+        required
         type="password"
         autoComplete="current-password"
         error={errors.password?.message}

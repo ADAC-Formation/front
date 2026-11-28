@@ -3,6 +3,32 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'jest-axe'
 import FormField from './FormField'
 
+// RGAA 11.10 (audit du 2026-11-28) : chaque champ dit, avant l'envoi, s'il est obligatoire ou facultatif. La
+// mention est visible à côté de l'étiquette ; le lecteur d'écran l'entend par l'attribut `required` du champ,
+// pas par le nom (« Nom », sans la mention, comme avant).
+describe('FormField : obligatoire ou facultatif (RGAA 11.10)', () => {
+  it('champ obligatoire : « (obligatoire) » visible, nom accessible inchangé, attribut required', () => {
+    render(<FormField label="Nom" name="nom" required />)
+    const mark = screen.getByText('(obligatoire)')
+    expect(mark).toHaveAttribute('aria-hidden', 'true')
+    const field = screen.getByRole('textbox', { name: 'Nom' })
+    expect(field).toBeRequired()
+  })
+
+  it('champ facultatif : « (facultatif) » visible, pas d’attribut required', () => {
+    render(<FormField label="Description" name="description" as="textarea" />)
+    expect(screen.getByText('(facultatif)')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('textbox', { name: 'Description' })).not.toBeRequired()
+  })
+
+  it('la mention suit l’étiquette, sur la même ligne, hors de l’élément label', () => {
+    render(<FormField label="Nom" name="nom" required />)
+    const label = screen.getByText('Nom', { selector: 'label' })
+    expect(label).not.toHaveTextContent('obligatoire')
+    expect(label.nextElementSibling).toHaveTextContent('(obligatoire)')
+  })
+})
+
 describe('FormField', () => {
   it('lie l\'étiquette au champ', () => {
     render(<FormField label="Adresse e-mail" name="email" />)

@@ -13,7 +13,7 @@ const selectedLabel = (count) => {
 //   Par défaut : les stagiaires actifs (`GET /users/stagiaires?active=true`).
 //   `includePending` (inscription, J8) : aussi les comptes jamais activés, jamais les suspendus.
 //   `excludeIds` : stagiaires à ne pas proposer (déjà inscrits).
-const StagiairePicker = ({ selectedIds, onChange, includePending = false, excludeIds = [] }) => {
+const StagiairePicker = ({ selectedIds, onChange, includePending = false, excludeIds = [], necessity }) => {
   const { data: stagiaires = [], isLoading, isError, refetch } = useAccounts('stagiaires', { active: !includePending })
 
   const items = stagiaires
@@ -24,6 +24,7 @@ const StagiairePicker = ({ selectedIds, onChange, includePending = false, exclud
   return (
     <CheckboxPicker
       legend="Stagiaires"
+      necessity={necessity}
       items={items}
       selectedIds={selectedIds}
       onChange={onChange}

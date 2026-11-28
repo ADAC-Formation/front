@@ -36,6 +36,7 @@ const ChangePasswordForm = ({ className }) => {
 
         <FormField
           label="Mot de passe actuel"
+          required
           type="password"
           autoComplete="current-password"
           error={errors.oldPassword?.message}
@@ -43,6 +44,7 @@ const ChangePasswordForm = ({ className }) => {
         />
         <FormField
           label="Nouveau mot de passe"
+          required
           type="password"
           autoComplete="new-password"
           error={errors.password?.message}
@@ -50,6 +52,7 @@ const ChangePasswordForm = ({ className }) => {
         />
         <FormField
           label="Confirmation du mot de passe"
+          required
           type="password"
           autoComplete="new-password"
           error={errors.confirmation?.message}

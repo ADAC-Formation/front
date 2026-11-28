@@ -12,7 +12,9 @@ import styles from './CheckboxPicker.module.css'
 //   filter (facultatif, NOTES-26) : liste déroulante avant la recherche, qui se combine avec elle ; la sélection
 //     masquée reste sélectionnée. { label, allLabel, options: [{ value, label }], matches(item, value) }.
 //   error (facultatif, NOTES-25) : message relié au groupe par `aria-describedby`.
-const CheckboxPicker = ({ legend, items, selectedIds, onChange, texts, status, selectAll = false, filter, error }) => {
+//   necessity (facultatif, RGAA 11.10) : « obligatoire » ou « facultatif », affiché après la légende et masqué
+//     aux lecteurs d'écran (le nom du groupe reste la légende seule).
+const CheckboxPicker = ({ legend, items, selectedIds, onChange, texts, status, selectAll = false, filter, error, necessity }) => {
   const searchId = useId()
   const filterId = useId()
   const errorId = useId()
@@ -36,7 +38,14 @@ const CheckboxPicker = ({ legend, items, selectedIds, onChange, texts, status, s
 
   return (
     <fieldset className={styles.picker} aria-describedby={error ? errorId : undefined}>
-      <legend className={styles.legend}>{legend}</legend>
+      <legend className={styles.legend}>
+        {legend}
+        {necessity && (
+          <span className={styles.necessity} aria-hidden="true">
+            {' '}({necessity})
+          </span>
+        )}
+      </legend>
 
       {status.isLoading && <p role="status">{texts.loading}</p>}
 

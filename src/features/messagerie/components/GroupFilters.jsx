@@ -34,10 +34,22 @@ const FormationSelect = ({ user, value, onChange }) => {
 
   return (
     <div className={styles.field}>
-      <label htmlFor={selectId} className={styles.label}>
-        Formation concernée
-      </label>
-      <select id={selectId} className={styles.select} value={value} onChange={(event) => onChange(event.target.value)}>
+      {/* RGAA 11.10 : obligatoire, dit avant l’envoi ; le lecteur d’écran l’entend par `required`. */}
+      <div className={styles.labelRow}>
+        <label htmlFor={selectId} className={styles.label}>
+          Formation concernée
+        </label>
+        <span className={styles.necessity} aria-hidden="true">
+          (obligatoire)
+        </span>
+      </div>
+      <select
+        id={selectId}
+        className={styles.select}
+        value={value}
+        required
+        onChange={(event) => onChange(event.target.value)}
+      >
         <option value="">Choisir une formation</option>
         {formations.map((formation) => (
           <option key={formation.id} value={formation.id}>
@@ -87,7 +99,11 @@ const GroupFilters = ({ user, filter, onChange }) => {
       )}
 
       {filter.type === FILTER_TYPES.MANUAL && (
-        <StagiairePicker selectedIds={filter.userIds} onChange={(userIds) => onChange({ ...filter, userIds })} />
+        <StagiairePicker
+          necessity="obligatoire"
+          selectedIds={filter.userIds}
+          onChange={(userIds) => onChange({ ...filter, userIds })}
+        />
       )}
     </section>
   )
