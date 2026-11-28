@@ -73,6 +73,46 @@
   transform: translateY(-1px);
 }
 
+/* Action secondaire de l'en-tête (« Télécharger », E5) : contour, comme sur les listes de comptes. */
+.secondaryAction {
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  padding: 0.7rem 1rem;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background-color: var(--background);
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+.secondaryAction:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Bouton d'export (E4) : pendant la préparation, désactivé, sans effet de survol. */
+.secondaryAction:disabled {
+  opacity: 0.6;
+  transform: none;
+  cursor: progress;
+}
+
 /* ---------- Barre d'outils : recherche + « Organiser par » ---------- */
 
 .toolbar {
@@ -452,7 +492,8 @@
     flex-direction: column;
   }
 
-  .createButton {
+  .createButton,
+  .secondaryAction {
     width: 100%;
   }
 
@@ -483,6 +524,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .createButton,
+  .secondaryAction,
   .pill,
   .cancelButton,
   .submitButton,
@@ -491,6 +533,7 @@
   }
 
   .createButton:hover,
+  .secondaryAction:hover,
   .pill:hover,
   .cancelButton:hover,
   .submitButton:hover,

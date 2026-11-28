@@ -19,6 +19,7 @@ Un dossier par public. En cas de doute : le dev lit `projet/` et `decisions/`, C
 | `decisions-messagerie.md`, `decisions-notifications.md`, `decisions-profil.md` | Messagerie (H), notifications (N), profil (P) |
 | `decisions-import-comptes.md` | Import de comptes par fichier Excel (I, NOTES-09) |
 | `decisions-feedback.md` | Bouton « Envoyer un retour » : bug ou suggestion envoyé par email au développeur (U) |
+| `decisions-exports.md` | Export Excel des listes de formations, stagiaires et formateurs (E, NOTES-24, NOTES-27) |
 
 ## `design/` : design
 

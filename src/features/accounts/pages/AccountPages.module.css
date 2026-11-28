@@ -113,6 +113,17 @@
   transform: translateY(-1px);
 }
 
+button.secondaryAction {
+  cursor: pointer;
+}
+
+/* Bouton d'export (E4) : pendant la préparation, désactivé, sans effet de survol. */
+.secondaryAction:disabled {
+  opacity: 0.6;
+  transform: none;
+  cursor: progress;
+}
+
 /* ---------- Barre d'outils : recherche + « Organiser par » ---------- */
 
 .toolbar {
@@ -540,6 +551,7 @@
   }
 
   .createButton:hover,
+  .secondaryAction:hover,
   .pill:hover,
   .cancelButton:hover,
   .submitButton:hover,

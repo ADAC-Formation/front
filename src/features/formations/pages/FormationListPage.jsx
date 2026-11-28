@@ -8,6 +8,8 @@ import { PageShell } from '../../../templates/PageShell/PageShell'
 import { MANAGEMENT_ROLES, ROLES } from '../../../utils/roles'
 import { useCurrentUser } from '../../auth/hooks'
 import { useCategories } from '../../categories/hooks'
+import { exportFormations } from '../../exports/exports'
+import { useExcelExport } from '../../exports/useExcelExport'
 import FormationNotice from '../components/FormationNotice'
 import { formatDateRange, formateurName, modaliteLabel } from '../formationLabels'
 import { useFormations } from '../hooks'
@@ -67,6 +69,8 @@ const FormationListPage = () => {
   // formation peut porter une catégorie désactivée.
   const canFilterByCategory = isManager
   const categories = useCategories({ enabled: canFilterByCategory })
+  // Export Excel de toutes les formations, filtres ignorés (E2, E5).
+  const exportList = useExcelExport(exportFormations)
 
   const formations = useMemo(() => {
     const formateurId = isFormateur && scope === 'mine' ? user.id : null
@@ -87,6 +91,9 @@ const FormationListPage = () => {
 
         {isSuperAdmin && (
           <div className={styles.headerActions}>
+            <button type="button" className={styles.secondaryAction} onClick={exportList.start} disabled={exportList.isBusy}>
+              {exportList.isBusy ? 'Préparation du fichier…' : 'Télécharger'}
+            </button>
             <Link to="/formations/creer" className={styles.createButton}>
               Créer une nouvelle formation
             </Link>
@@ -96,6 +103,8 @@ const FormationListPage = () => {
           </div>
         )}
       </div>
+
+      {exportList.error && <Alert variant="error">{exportList.error}</Alert>}
 
       <p className={styles.intro}>
         {isStagiaire

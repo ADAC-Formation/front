@@ -5,6 +5,8 @@ import Alert from '../../../components/atoms/Alert/Alert'
 import BackButton from '../../../components/molecules/BackButton/BackButton'
 import ConfirmDialog from '../../../components/molecules/ConfirmDialog/ConfirmDialog'
 import { useCurrentUser } from '../../auth/hooks'
+import { exportAccounts } from '../../exports/exports'
+import { useExcelExport } from '../../exports/useExcelExport'
 import AccountNotice from '../components/AccountNotice'
 import AccountRow from '../components/AccountRow'
 import {
@@ -52,6 +54,8 @@ const AccountListPage = ({ kind }) => {
   const setActive = useSetAccountActive()
   const resend = useResendActivation()
   const [codeSentTo, setCodeSentTo] = useState(null)
+  // Export Excel de tous les comptes du type, avec leurs formations (E2 à E5).
+  const exportList = useExcelExport(() => exportAccounts(kind))
 
   const accounts = useMemo(() => {
     const term = search.toLowerCase().trim()
@@ -116,6 +120,9 @@ const AccountListPage = ({ kind }) => {
         <h1 className={styles.title}>{config.title}</h1>
         {canManage && (
           <div className={styles.headerActions}>
+            <button type="button" className={styles.secondaryAction} onClick={exportList.start} disabled={exportList.isBusy}>
+              {exportList.isBusy ? 'Préparation du fichier…' : 'Télécharger'}
+            </button>
             <Link className={styles.secondaryAction} to={ACCOUNT_IMPORT_PATH}>
               Importer depuis Excel
             </Link>
@@ -125,6 +132,8 @@ const AccountListPage = ({ kind }) => {
           </div>
         )}
       </div>
+
+      {exportList.error && <Alert variant="error">{exportList.error}</Alert>}
 
       <p className={styles.intro}>{config.intro}</p>
 
