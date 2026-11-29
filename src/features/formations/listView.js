@@ -38,6 +38,9 @@ export const SORT_OPTIONS = [
   { value: 'formateur', label: 'Formateur A-Z' },
 ]
 
+// Pagination de la liste, côté client : le back ne pagine pas `GET /formations` (F26).
+export const FORMATIONS_PAGE_SIZE = 10
+
 export function sortFormations(formations, sortBy) {
   const compare = COMPARATORS[sortBy] ?? COMPARATORS.date
   return [...formations].sort(compare)

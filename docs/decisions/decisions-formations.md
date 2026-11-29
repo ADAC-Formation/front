@@ -158,3 +158,9 @@ Clarifications de la phase SDD pour TICKET-024 (liste et détail des formations)
 - **Décision** : le site de l'ADAC parle de « présentiel / distanciel » et de formations « à distance », jamais de « visio ». `modaliteLabel('VISIO')` renvoie donc « Distanciel » (liste, détail, formulaire, import : un seul point, `formationLabels.js`). La valeur envoyée au back reste `VISIO`.
 - **Pourquoi** : reprendre le vocabulaire de l'ADAC (`adac-site-reference.md` §2).
 - **Alternatives écartées** : « À distance » (le site l'emploie pour les lieux, « distanciel » pour la modalité) ; garder « Visio » (jargon technique).
+
+## F26 — Liste des formations : 10 par page, côté client (NOTES-21)
+- Date : 2026-11-29
+- **Décision** : le back ne pagine pas `GET /formations` (paramètres `status` et `categoryId` seulement) ; le front découpe la liste filtrée et triée en pages de 10 (`paginate`, `src/utils/pagination.js`). Sous la liste, « Précédent », « Page X sur Y » et « Suivant » (molécule `Pagination`), absents s'il n'y a qu'une page ; le compteur garde le total. Un changement de recherche, de catégorie, de tri, de statut ou de périmètre ramène à la page 1 (Manon). La page reste dans l'état de la page, pas dans l'URL : au retour du détail, la liste repart de la page 1, comme ses filtres (Manon). Au changement de page, le focus va sur le titre de la carte.
+- **Pourquoi** : notes de la réunion du 2026-11-27 (NOTES-21 #92) ; volume faible, toute la liste est déjà reçue (F2).
+- **Alternatives écartées** : pagination par le back (demande à Charlotte pour un gain nul à ce volume) ; page seule dans l'URL (on reviendrait à la page 3 d'une liste dont les filtres sont perdus) ; page et filtres dans l'URL (change plus large, nouveau schéma dans le repo) ; garder la page au changement de filtre ; numéros de page cliquables.

@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CalendarDays, MapPin, Search, UserRound, UsersRound } from 'lucide-react'
 import Alert from '../../../components/atoms/Alert/Alert'
 import BackButton from '../../../components/molecules/BackButton/BackButton'
 import ListItem from '../../../components/molecules/ListItem/ListItem'
+import Pagination from '../../../components/molecules/Pagination/Pagination'
 import { PageShell } from '../../../templates/PageShell/PageShell'
+import { paginate } from '../../../utils/pagination'
 import { MANAGEMENT_ROLES, ROLES } from '../../../utils/roles'
 import { useCurrentUser } from '../../auth/hooks'
 import { useCategories } from '../../categories/hooks'
@@ -13,7 +15,7 @@ import { useExcelExport } from '../../exports/useExcelExport'
 import FormationNotice from '../components/FormationNotice'
 import { formatDateRange, formateurName, modaliteLabel } from '../formationLabels'
 import { useFormations } from '../hooks'
-import { SORT_OPTIONS, filterFormations, sortFormations } from '../listView'
+import { FORMATIONS_PAGE_SIZE, SORT_OPTIONS, filterFormations, sortFormations } from '../listView'
 import styles from './FormationPages.module.css'
 
 const STATUS_FILTERS = [
@@ -63,6 +65,13 @@ const FormationListPage = () => {
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('date')
   const [categoryId, setCategoryId] = useState('')
+  // Page en état local, pas dans l'URL ; tout changement de filtre ou de tri ramène à la page 1 (F26).
+  const [requestedPage, setRequestedPage] = useState(1)
+  const cardTitleRef = useRef(null)
+  const withPageReset = (setter) => (value) => {
+    setter(value)
+    setRequestedPage(1)
+  }
 
   const { data, isLoading, isError, error, refetch } = useFormations({ status })
   // Filtre par catégorie (C7) : chargée de formation et formateur ; toutes les catégories, car une
@@ -79,6 +88,13 @@ const FormationListPage = () => {
   }, [data, search, sortBy, scope, categoryId, isFormateur, user])
 
   const count = formations.length
+  const { items: pageFormations, page, pageCount } = paginate(formations, requestedPage, FORMATIONS_PAGE_SIZE)
+  // Le focus va au titre de la carte : la lecture reprend au début de la nouvelle page, et un bouton
+  // désactivé à la dernière page ne fait pas perdre le focus.
+  const changePage = (nextPage) => {
+    setRequestedPage(nextPage)
+    cardTitleRef.current?.focus()
+  }
   const isEmptyList = !isLoading && !isError && (data ?? []).length === 0
   const hasNoMatch = !isLoading && !isError && !isEmptyList && count === 0
 
@@ -120,14 +136,14 @@ const FormationListPage = () => {
             aria-label="Rechercher une formation"
             placeholder="Rechercher une formation…"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => withPageReset(setSearch)(event.target.value)}
           />
         </div>
 
         {canFilterByCategory && (
           <div className={styles.sortContainer}>
             <label htmlFor="categorie-formations">Catégorie</label>
-            <select id="categorie-formations" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+            <select id="categorie-formations" value={categoryId} onChange={(event) => withPageReset(setCategoryId)(event.target.value)}>
               <option value="">Toutes les catégories</option>
               {(categories.data ?? []).map(({ id, nom }) => (
                 <option key={id} value={String(id)}>
@@ -140,7 +156,7 @@ const FormationListPage = () => {
 
         <div className={styles.sortContainer}>
           <label htmlFor="tri-formations">Organiser par :</label>
-          <select id="tri-formations" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+          <select id="tri-formations" value={sortBy} onChange={(event) => withPageReset(setSortBy)(event.target.value)}>
             {SORT_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
@@ -150,10 +166,10 @@ const FormationListPage = () => {
         </div>
       </section>
 
-      <RadioPills legend="Statut" name="statut-formations" filters={STATUS_FILTERS} value={status} onChange={setStatus} />
+      <RadioPills legend="Statut" name="statut-formations" filters={STATUS_FILTERS} value={status} onChange={withPageReset(setStatus)} />
 
       {isFormateur && (
-        <RadioPills legend="Périmètre" name="perimetre-formations" filters={SCOPE_FILTERS} value={scope} onChange={setScope} />
+        <RadioPills legend="Périmètre" name="perimetre-formations" filters={SCOPE_FILTERS} value={scope} onChange={withPageReset(setScope)} />
       )}
 
       <div className={styles.notices}>
@@ -189,12 +205,14 @@ const FormationListPage = () => {
         {count > 0 && (
           <>
             <div className={styles.cardHeader}>
-              <h2>{status === 'ARCHIVED' ? 'Formations archivées' : activeCardTitle}</h2>
+              <h2 ref={cardTitleRef} tabIndex={-1}>
+                {status === 'ARCHIVED' ? 'Formations archivées' : activeCardTitle}
+              </h2>
               <p>{`${count} formation${count > 1 ? 's' : ''}`}</p>
             </div>
 
             <div className={styles.list}>
-              {formations.map((formation) => (
+              {pageFormations.map((formation) => (
                 <ListItem
                   key={formation.id}
                   title={formation.intitule}
@@ -211,6 +229,8 @@ const FormationListPage = () => {
                 />
               ))}
             </div>
+
+            <Pagination page={page} pageCount={pageCount} onPageChange={changePage} />
           </>
         )}
       </section>

@@ -6,7 +6,7 @@ import FormationListPage from './FormationListPage'
 import { renderWithProviders } from '../../../test/render'
 import { mockSession } from '../../../test/session'
 import { mockCategories } from '../../../test/categories'
-import { mockFormationList, mockFormationListError } from '../../../test/formations'
+import { CATEGORIES, FORMATIONS, mockFormationList, mockFormationListError } from '../../../test/formations'
 
 function renderList(role, { route = '/formations' } = {}) {
   mockSession(role)
@@ -238,5 +238,115 @@ describe('FormationListPage', () => {
     await screen.findByRole('link', { name: /Premiers secours PSC1/ })
     expect(card('Premiers secours PSC1')).toHaveTextContent('2 inscrits')
   })
-})
 
+  // F26 (NOTES-21) : 10 formations par page, côté client.
+  describe('pagination', () => {
+    const pad = (number) => String(number).padStart(2, '0')
+    // 23 formations actives (une sur deux en Numérique : 12) et 12 archivées, dans l'ordre des dates et des intitulés.
+    const manyFormations = (count, { status = 'ACTIVE', prefix = 'Formation' } = {}) =>
+      Array.from({ length: count }, (_, index) => ({
+        ...FORMATIONS[0],
+        id: (status === 'ACTIVE' ? 1000 : 2000) + index,
+        intitule: `${prefix} ${pad(index + 1)}`,
+        dateDebut: `2026-04-${pad(index + 1)}`,
+        dateFin: `2026-04-${pad(index + 1)}`,
+        status,
+        category: index % 2 === 0 ? CATEGORIES.numerique : CATEGORIES.secours,
+      }))
+    const PAGED = [...manyFormations(23), ...manyFormations(12, { status: 'ARCHIVED', prefix: 'Archive' })]
+
+    const shownTitles = () =>
+      screen.getAllByRole('link', { name: /(Formation|Archive) \d\d/ }).map((link) => link.textContent.match(/(Formation|Archive) \d\d/)[0])
+    const pagination = () => screen.queryByRole('navigation', { name: 'Pagination' })
+
+    async function renderPaged(role = 'SUPER_ADMIN') {
+      const calls = mockFormationList(PAGED)
+      const view = renderList(role)
+      await screen.findByRole('link', { name: /Formation 01/ })
+      return { ...view, calls }
+    }
+
+    async function goToPage2() {
+      await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+      expect(pagination()).toHaveTextContent('Page 2 sur 3')
+    }
+
+    it('affiche les 10 premières formations et garde le total', async () => {
+      await renderPaged()
+      expect(shownTitles()).toEqual(Array.from({ length: 10 }, (_, index) => `Formation ${pad(index + 1)}`))
+      expect(screen.getByText('23 formations')).toBeInTheDocument()
+      expect(pagination()).toHaveTextContent('Page 1 sur 3')
+      expect(screen.getByRole('button', { name: 'Précédent' })).toBeDisabled()
+    })
+
+    it('change de page sans appel au back et place le focus sur le titre de la carte', async () => {
+      const { calls } = await renderPaged()
+      const before = calls.count
+      await goToPage2()
+      expect(shownTitles()[0]).toBe('Formation 11')
+      expect(shownTitles()).toHaveLength(10)
+      expect(screen.getByRole('heading', { level: 2, name: 'Formations disponibles' })).toHaveFocus()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Suivant' }))
+      expect(shownTitles()).toEqual(['Formation 21', 'Formation 22', 'Formation 23'])
+      expect(screen.getByRole('button', { name: 'Suivant' })).toBeDisabled()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Précédent' }))
+      expect(shownTitles()[0]).toBe('Formation 11')
+      expect(calls.count).toBe(before)
+    })
+
+    it('revient à la page 1 quand la recherche change', async () => {
+      await renderPaged()
+      await goToPage2()
+      await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher une formation' }), 'Formation')
+      expect(pagination()).toHaveTextContent('Page 1 sur 3')
+      expect(shownTitles()[0]).toBe('Formation 01')
+    })
+
+    it('revient à la page 1 quand la catégorie change', async () => {
+      await renderPaged()
+      await screen.findByRole('option', { name: 'Numérique' })
+      await goToPage2()
+      await userEvent.selectOptions(screen.getByLabelText('Catégorie'), 'Numérique')
+      expect(pagination()).toHaveTextContent('Page 1 sur 2')
+      expect(screen.getByText('12 formations')).toBeInTheDocument()
+    })
+
+    it('revient à la page 1 quand le tri change', async () => {
+      await renderPaged()
+      await goToPage2()
+      await userEvent.selectOptions(screen.getByLabelText('Organiser par :'), 'intitule')
+      expect(pagination()).toHaveTextContent('Page 1 sur 3')
+      expect(shownTitles()[0]).toBe('Formation 01')
+    })
+
+    it('revient à la page 1 quand le statut change', async () => {
+      await renderPaged()
+      await goToPage2()
+      await userEvent.click(screen.getByRole('radio', { name: 'Archivées' }))
+      await screen.findByRole('link', { name: /Archive 01/ })
+      expect(pagination()).toHaveTextContent('Page 1 sur 2')
+    })
+
+    it('revient à la page 1 quand le formateur change de périmètre', async () => {
+      await renderPaged('ADMIN')
+      await goToPage2()
+      await userEvent.click(screen.getByRole('radio', { name: 'Toutes' }))
+      expect(pagination()).toHaveTextContent('Page 1 sur 3')
+    })
+
+    it("n'affiche pas de navigation avec 10 formations ou moins", async () => {
+      mockFormationList()
+      renderList('SUPER_ADMIN')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      expect(pagination()).not.toBeInTheDocument()
+    })
+
+    it('ne présente aucune violation d’accessibilité avec la navigation', async () => {
+      const { container } = await renderPaged()
+      await goToPage2()
+      expect(await axe(container)).toHaveNoViolations()
+    })
+  })
+})

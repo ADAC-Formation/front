@@ -1,0 +1,67 @@
+/* Navigation sous une liste paginée (F26) : boutons du style des actions secondaires des listes. */
+
+/* La navigation est le conteneur de requête : sur une carte étroite, « Page X sur Y » passe au-dessus des
+   deux boutons, qui restent côte à côte (requête de conteneur en rem : suit « Grand texte »). */
+.pagination {
+  container-type: inline-size;
+
+  margin-top: 1.5rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+}
+
+.button {
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background-color: var(--background);
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition: opacity 150ms ease;
+}
+
+.button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status {
+  margin: 0;
+
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 24rem) {
+  .status {
+    order: -1;
+    flex-basis: 100%;
+
+    text-align: center;
+  }
+}
