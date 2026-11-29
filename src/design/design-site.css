@@ -23,7 +23,7 @@ html.design-site:not(.high-contrast) {
   --color-pink: #f35e6c;
   --color-orange: #d9812c;
 
-  /* Le site n'a pas de jaune : le rôle « accent » (bouton principal, survol, sélection) passe au rouge. */
+  /* Le site n'a pas de jaune (la charte graphique 2023 en a un, repris par le design par défaut) : le rôle « accent » (bouton principal, survol, sélection) passe au rouge. */
   --color-yellow: #cc3d34;
   --color-on-yellow: #ffffff;
   --color-action: #cc3d34;

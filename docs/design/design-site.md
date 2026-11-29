@@ -19,7 +19,7 @@ Site WordPress, thème BeTheme + Elementor, lu dans son HTML et ses feuilles de 
 | Titres | **Lato**, très fins (200 à 300), **rouge `#cc3d34`** | Syne, gras |
 | Texte | **Manrope**, gris `#656b6f` (corps `#626262`) | Plus Jakarta Sans, presque noir |
 | Fond | blanc `#ffffff` | crème très clair |
-| Couleur d'accent | rouge `#cc3d34` / `#e62f43` | **jaune `#f6d628`** (absent du site) |
+| Couleur d'accent | rouge `#cc3d34` / `#e62f43` | **jaune `#f6d628`** (absent du site, mais présent dans la charte graphique 2023 de l'ADAC) |
 | Liens | rouge `#cc3d34`, survol orange `#d9812c` | selon les composants |
 | Autres couleurs | rose `#f35e6c`, orange `#d9812c`, bleu nuit `#161922`, bleu `#0089f7` | rose, orange, bleu `#12427c`, violet, vert |
 | Logo | `Logo-Blanc.png` (fond sombre), logo de facture | `Logo-Blanc.webp` / `Logo-Dark.webp` |

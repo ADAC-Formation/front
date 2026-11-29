@@ -67,8 +67,9 @@ select {
 
 
   /* Typography */
-  /* Sora remplace Syne (NOTES-16) : les jambages de Syne (g, p, y) paraissaient coupés. */
-  --font-display: "Sora Variable", "Sora", sans-serif;
+  /* Lato, police des titres de la charte graphique 2023 de l'ADAC (NOTES-37) ; remplace Sora (NOTES-16),
+     qui remplaçait Syne aux jambages coupés. */
+  --font-display: "Lato", -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Layout */

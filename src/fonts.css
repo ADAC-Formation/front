@@ -1,4 +1,6 @@
-/* Polices du portail, auto-hébergées (D2, D31) : aucune requête vers Google. Variables : une seule
-   police couvre toutes les graisses. Voir --font-display et --font-sans dans index.css. */
-@import "@fontsource-variable/sora/index.css";
+/* Polices du portail, auto-hébergées (D2, D31) : aucune requête vers Google. Voir --font-display et
+   --font-sans dans index.css. Titres en Lato, comme la charte graphique 2023 de l'ADAC (NOTES-37) :
+   Lato n'est pas variable, on importe ses graisses utilisées (400, 700 ; un 600 s'affiche en 700). */
+@import "@fontsource/lato/400.css";
+@import "@fontsource/lato/700.css";
 @import "@fontsource-variable/plus-jakarta-sans/index.css";

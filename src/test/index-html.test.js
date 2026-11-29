@@ -28,13 +28,14 @@ describe('index.html', () => {
     expect(html).not.toMatch(/googleapis|gstatic|https?:\/\/(?!localhost)/)
   })
 
-  it('charge les polices du thème depuis les paquets @fontsource (Sora et Plus Jakarta Sans ; Sora remplace Syne, NOTES-16)', () => {
+  it('charge les polices du thème depuis les paquets @fontsource (titres en Lato, charte graphique 2023 de l’ADAC, NOTES-37)', () => {
     const fonts = readFileSync(path.join(process.cwd(), 'src/fonts.css'), 'utf8')
-    expect(fonts).toContain('@fontsource-variable/sora')
-    expect(fonts).not.toMatch(/syne/i)
+    expect(fonts).toContain('@fontsource/lato/400.css')
+    expect(fonts).toContain('@fontsource/lato/700.css')
+    expect(fonts).not.toMatch(/syne|sora/i)
     expect(fonts).toContain('@fontsource-variable/plus-jakarta-sans')
     const index = readFileSync(path.join(process.cwd(), 'src/index.css'), 'utf8')
-    expect(index).toMatch(/--font-display:\s*"Sora Variable"/)
+    expect(index).toMatch(/--font-display:\s*"Lato"/)
     expect(index).toMatch(/--font-sans:\s*"Plus Jakarta Sans Variable"/)
   })
 })
