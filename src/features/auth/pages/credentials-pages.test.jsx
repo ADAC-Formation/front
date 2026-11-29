@@ -214,3 +214,17 @@ describe('ResetPasswordPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 })
+
+// D72 (NOTES-14) : même gabarit que la connexion (carte et formes décoratives), sans le panneau d'accueil.
+describe('gabarit des pages publiques', () => {
+  it.each([
+    ['/activation', 'Activation du compte'],
+    ['/mot-de-passe-oublie', 'Mot de passe oublié'],
+    ['/reinitialisation', 'Nouveau mot de passe'],
+  ])('%s : titre et formulaire dans la carte, sans panneau d’accueil', (route, title) => {
+    renderPage(route)
+    expect(screen.getByTestId('auth-card')).toContainElement(screen.getByRole('heading', { level: 1, name: title }))
+    expect(screen.getByTestId('auth-shapes')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('region', { name: /Bienvenue/ })).not.toBeInTheDocument()
+  })
+})

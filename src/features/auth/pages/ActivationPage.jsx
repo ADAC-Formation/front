@@ -4,7 +4,7 @@ import FormButton from '../../../components/atoms/FormButton/FormButton'
 import CodePasswordForm from '../components/CodePasswordForm'
 import { useActivate, useResendActivation } from '../hooks'
 import styles from '../components/AuthForm.module.css'
-import { PageShell } from '../../../templates/PageShell/PageShell'
+import { AuthShell } from '../../../templates/AuthShell/AuthShell'
 
 // L'adresse peut être fournie par le lien reçu par e-mail (?email=…, confirmé par le back, Q2 :
 // le lien ne contient jamais le code) ; le champ reste toujours visible et modifiable.
@@ -14,7 +14,7 @@ const ActivationPage = () => {
   const resend = useResendActivation()
 
   return (
-    <PageShell center>
+    <AuthShell>
       <div className={styles.content}>
         <h1 className={styles.title}>Activation du compte</h1>
         <p className={styles.intro}>
@@ -43,7 +43,7 @@ const ActivationPage = () => {
           )}
         />
       </div>
-    </PageShell>
+    </AuthShell>
   )
 }
 

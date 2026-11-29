@@ -180,6 +180,7 @@ Base : `rem` / multiples de 4 px. Valeurs courantes observées :
 ## Écrans principaux
 
 ### Page de connexion
+D72 : formulaire dans une carte ; à sa gauche (à partir de 56 rem), panneau d'accueil « Bienvenue sur le portail de formation de l'ADAC » (teinte pêche ; carte sombre à liseré orange en mode sombre) ; derrière, carrés arrondis aux couleurs du logo, décoratifs. Même gabarit (`AuthShell`), sans panneau, pour l'activation, le mot de passe oublié et la réinitialisation.
 Logo, champs Email et Mot de passe, bouton « Commencer la session », lien « Mot de passe oublié / Activer mon compte »,
 texte « Pas de compte ? Contactez votre administrateur ».
 
