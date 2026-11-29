@@ -137,6 +137,13 @@ const DocumentSection = ({ formation, className, titleClassName }) => {
         )}
 
         {listed.length > 0 && <DocumentList documents={listed} {...listProps} />}
+
+        {/* Mémo formateur D11 de l'ADAC (NOTES-36) ; texte provisoire en attente du texte exact (question A7). */}
+        {isStagiaire && listed.length > 0 && (
+          <p className={styles.ownershipNotice}>
+            Ces supports restent la propriété de l’ADAC : ils sont réservés à votre usage personnel et ne doivent pas être diffusés.
+          </p>
+        )}
       </div>
 
       {deleting && (

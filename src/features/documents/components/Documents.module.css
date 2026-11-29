@@ -240,6 +240,14 @@
   font-size: 0.9rem;
 }
 
+/* Mention « propriété de l'ADAC » sous les documents du stagiaire (NOTES-36). */
+.ownershipNotice {
+  margin: 1rem 0 0;
+
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
 /* ---------- Sous-section d une formation (stagiaire, 028) ---------- */
 
 .subsection {

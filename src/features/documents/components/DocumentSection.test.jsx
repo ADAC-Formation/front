@@ -350,3 +350,31 @@ describe('DocumentSection — pièces à fournir par l’ADAC (G35)', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 })
+
+// Mémo formateur D11 de l'ADAC : les supports restent sa propriété (NOTES-36). Texte provisoire, en attente
+// du texte exact de l'ADAC (question A7).
+describe('DocumentSection — mention « propriété de l’ADAC » (NOTES-36)', () => {
+  const NOTICE =
+    'Ces supports restent la propriété de l’ADAC : ils sont réservés à votre usage personnel et ne doivent pas être diffusés.'
+
+  it('rappelle au stagiaire, sous les documents, que les supports restent la propriété de l’ADAC', async () => {
+    mockDocumentApi()
+    renderSection('STAGIAIRE')
+    await screen.findByText('Support de cours.pdf')
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+  })
+
+  it('ne l’affiche pas quand la formation n’a aucun document', async () => {
+    mockDocumentApi([])
+    renderSection('STAGIAIRE')
+    await screen.findByText('Aucun document disponible pour le moment')
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+  })
+
+  it('ne l’affiche ni à la chargée de formation ni au formateur', async () => {
+    mockDocumentApi()
+    renderSection('SUPER_ADMIN')
+    await screen.findByText('Support de cours.pdf')
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+  })
+})

@@ -269,3 +269,9 @@ Suite du thème : mêmes composants et règles de fichier que 027 (G4), dépôt 
 - **Alternatives écartées** : marquer les types de l'ADAC par un préfixe dans leur nom (fragile, à remplacer ensuite) ; attendre la réponse de l'ADAC à A5 de la première version (« qui fournit quoi ? ») : le champ sert quelle que soit la réponse, la liste réelle viendra de l'ADAC.
 - **Questions ouvertes** : la liste réelle des pièces de l'ADAC, en partie connue par A40 (programme, convention, convocation, règlement intérieur, notice visio, émargement, attestation : `procedures-adac.md` §3) ; le lieu de remise reste ouvert (A5, `questions-pour-adac.md`).
 
+
+## G36 — Mention « propriété de l'ADAC » sous les documents du stagiaire (NOTES-36)
+- Date : 2026-11-29
+- **Décision** : sous « Documents de la formation », le stagiaire lit « Ces supports restent la propriété de l’ADAC : ils sont réservés à votre usage personnel et ne doivent pas être diffusés. », seulement quand la formation a au moins un document (`DocumentSection`). Ni la chargée de formation ni le formateur ne la voient. Texte provisoire, à remplacer par celui de l'ADAC s'il existe (`questions-pour-adac.md` A7).
+- **Pourquoi** : le mémo formateur D11 de l'ADAC demande de rappeler que les supports restent sa propriété intellectuelle, pour un usage strictement personnel (`docs/adac/procedures-adac.md` §3) ; le portail est le lieu où le stagiaire les télécharge.
+- **Alternatives écartées** : boîte de dialogue à accepter avant le téléchargement (une étape de plus à chaque fichier) ; mention sur chaque fichier (répétitive) ; mention aussi sans document (rien à protéger) ; reprendre « nous ne garantissons pas la durée de validité » de D11 (consigne orale du formateur, à confirmer par l'ADAC).
