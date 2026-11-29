@@ -124,26 +124,11 @@ describe('LoginPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  // D72 (NOTES-14) : la page dit ce qu'est le site ; formulaire dans une carte, panneau d'accueil à côté.
-  describe("panneau d'accueil", () => {
-    it('présente le portail et ce qu’on y trouve', () => {
-      renderLogin()
-      const panel = screen.getByRole('region', { name: "Bienvenue sur le portail de formation de l'ADAC" })
-      expect(panel).toHaveTextContent('Un seul espace pour suivre vos formations, du début à la fin.')
-      const items = Array.from(panel.querySelectorAll('li')).map((item) => item.textContent)
-      expect(items).toEqual([
-        'Vos formations et leurs dates',
-        'Vos documents à déposer et à télécharger',
-        "Vos échanges avec l'équipe de l'ADAC",
-      ])
-    })
-
-    it('garde « Connexion » comme premier titre, le formulaire dans la carte', () => {
-      renderLogin()
-      const h1 = screen.getByRole('heading', { level: 1, name: 'Connexion' })
-      const h2 = screen.getByRole('heading', { level: 2, name: "Bienvenue sur le portail de formation de l'ADAC" })
-      expect(h1.compareDocumentPosition(h2) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-      expect(screen.getByTestId('auth-card')).toContainElement(screen.getByRole('button', { name: /se connecter/i }))
-    })
+  // D72 (NOTES-14, option C) : formulaire inchangé, formes décoratives derrière ; ni carte ni panneau.
+  it('garde le formulaire tel quel sur un fond de formes décoratives', () => {
+    renderLogin()
+    expect(screen.getByTestId('auth-shapes')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByTestId('auth-card')).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
   })
 })

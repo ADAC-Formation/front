@@ -11,21 +11,17 @@ const bodyOf = (selector) =>
     .map(({ body }) => body)
     .join('\n')
 
-const Aside = () => (
-  <section aria-labelledby="bienvenue">
-    <h2 id="bienvenue">Bienvenue</h2>
-  </section>
-)
-
-// D72 (NOTES-14) : gabarit des pages publiques (connexion, activation, mot de passe oublié, réinitialisation).
+// D72 (NOTES-14, option C) : gabarit des pages publiques (connexion, activation, mot de passe oublié,
+// réinitialisation) : le contenu tel quel, des formes décoratives derrière.
 describe('AuthShell', () => {
-  it('met le contenu dans une carte', () => {
+  it('rend le contenu tel quel, sans carte', () => {
     renderWithProviders(
       <AuthShell>
         <h1>Connexion</h1>
       </AuthShell>,
     )
-    expect(screen.getByTestId('auth-card')).toContainElement(screen.getByRole('heading', { level: 1 }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument()
+    expect(screen.queryByTestId('auth-card')).not.toBeInTheDocument()
   })
 
   it('dessine des formes décoratives, masquées aux lecteurs d’écran', () => {
@@ -39,22 +35,10 @@ describe('AuthShell', () => {
     expect(shapes.children.length).toBeGreaterThan(0)
   })
 
-  // Le h1 de la carte doit précéder le h2 du panneau (ordre des titres) ; le panneau passe à gauche en CSS.
-  it('place le panneau facultatif après la carte dans le document', () => {
-    renderWithProviders(
-      <AuthShell aside={<Aside />}>
-        <h1>Connexion</h1>
-      </AuthShell>,
-    )
-    const card = screen.getByTestId('auth-card')
-    const aside = screen.getByRole('region', { name: 'Bienvenue' })
-    expect(card.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
   it('ne présente aucune violation d’accessibilité', async () => {
     const { container } = renderWithProviders(
       <main>
-        <AuthShell aside={<Aside />}>
+        <AuthShell>
           <h1>Connexion</h1>
         </AuthShell>
       </main>,
@@ -75,13 +59,9 @@ describe('AuthShell', () => {
       expect(sheet()).toMatch(/:global\(\.high-contrast\)\s+\.shapes\s*\{[^}]*display:\s*none/)
     })
 
-    // Deux colonnes seulement quand la place le permet, en rem : avec « Grand texte », la page reste en une colonne.
-    it('passe en deux colonnes dans une requête de conteneur en rem, panneau à gauche', () => {
-      expect(bodyOf('.shell')).toMatch(/container-type:\s*inline-size/)
-      const query = sheet().match(/@container\s*\(min-width:\s*[\d.]+rem\)\s*\{([\s\S]*?)\n\}/)
-      expect(query).not.toBeNull()
-      expect(query[1]).toMatch(/\.layout\s*\{[^}]*flex-direction:\s*row/)
-      expect(query[1]).toMatch(/\.aside\s*\{[^}]*order:\s*-1/)
+    it('ne garde rien de la variante à deux cartes (carte, panneau, colonnes)', () => {
+      expect(sheet()).not.toMatch(/\.(card|aside|layout)\b/)
+      expect(sheet()).not.toMatch(/@container/)
     })
   })
 })

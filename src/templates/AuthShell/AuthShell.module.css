@@ -1,8 +1,7 @@
-/* Gabarit des pages publiques (D72, NOTES-14). Le gabarit isole son empilement : les formes (z-index -1)
-   passent derrière la carte et le panneau, jamais derrière le fond de la page. */
+/* Gabarit des pages publiques (D72, NOTES-14, option C). Le gabarit isole son empilement : les formes
+   (z-index -1) passent derrière le formulaire, jamais derrière le fond de la page. */
 .shell {
   isolation: isolate;
-  container-type: inline-size;
 }
 
 /* ---------- Formes décoratives : les carrés arrondis du logo, dans les coins ---------- */
@@ -66,63 +65,7 @@
   display: none;
 }
 
-/* ---------- Carte et panneau ---------- */
-
-.layout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-
-  width: 100%;
-}
-
-.card {
-  box-sizing: border-box;
-  width: min(26rem, 100%);
-  padding: 2.25rem;
-
-  border: 1px solid var(--border);
-  border-radius: 30px;
-
-  background-color: var(--card);
-  color: var(--card-foreground);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.06);
-}
-
-.aside {
-  box-sizing: border-box;
-  width: min(26rem, 100%);
-}
-
-/* Deux colonnes quand la place le permet (en rem : avec « Grand texte », la page reste en une colonne).
-   Le panneau passe à gauche ; la carte du formulaire reste à droite. */
-@container (min-width: 56rem) {
-  .layout {
-    flex-direction: row;
-    align-items: stretch;
-    justify-content: center;
-  }
-
-  .card {
-    flex-shrink: 0;
-    width: 24rem;
-  }
-
-  .aside {
-    order: -1;
-    flex: 1;
-    width: auto;
-    max-width: 32rem;
-  }
-}
-
 @media (max-width: 639px) {
-  .card {
-    padding: 1.5rem 1.25rem;
-    border-radius: 24px;
-  }
-
   .shape1 {
     left: -5rem;
     bottom: -4rem;
@@ -135,10 +78,10 @@
     display: none;
   }
 
-  /* Plus bas que le logo : derrière lui, le carré jaune semblait en faire partie. */
+  /* Sous le logo (derrière lui, le carré jaune semblait en faire partie), au-dessus des champs. */
   .shape3 {
     right: -4rem;
-    top: 24rem;
+    top: 12rem;
     width: 10rem;
     height: 10rem;
   }
