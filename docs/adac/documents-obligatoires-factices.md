@@ -2,6 +2,8 @@
 
 > ⚠️ **Document inventé par l'équipe de développement, pas fourni par l'ADAC.** Il sert à construire et tester la checklist des pièces comme si l'ADAC avait répondu à `questions-pour-adac.md` §A. Dès que l'ADAC répond, ce fichier est remplacé par la vraie liste et les décisions qui s'en appuient sont revues. Ne jamais le présenter comme une exigence réelle (Qualiopi, financeurs ou autre).
 
+> 📌 **2026-11-29 : la procédure A40 de l'ADAC contredit une partie de cette liste.** Le stagiaire n'y fournit que sa **fiche d'inscription** ; ni pièce d'identité, ni CV, ni certificat médical. Les relances portent sur les évaluations (Framaforms), et la conservation est de **3 ans** après la réalisation (pas 5). Voir `procedures-adac.md` ; la liste réelle attend la réponse à A1 (`questions-pour-adac.md`).
+
 Créé le 2026-11-20. Suit le modèle de tableau de la question A1.
 
 ## Réponses supposées (A2 à A9)

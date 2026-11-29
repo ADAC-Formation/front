@@ -165,13 +165,13 @@ Suite du thème : mêmes composants et règles de fichier que 027 (G4), dépôt 
 - Date : 2026-11-20
 - **Décision** : un stagiaire peut déposer plusieurs fichiers pour un même type (recto et verso d'une pièce d'identité) et supprimer les siens (règles G15 inchangées). Un type est **« reçu »** dès qu'il a au moins un fichier du stagiaire pour cette inscription ; supprimer le dernier le remet à « manquant ». Pas d'état « validé » ni « à refaire » dans cette version.
 - **Pourquoi** : même fonctionnement que les dépôts actuels, aucun flux de remplacement à construire.
-- **Alternatives écartées** : un fichier par type avec remplacement (action de plus, recto-verso à fusionner par le stagiaire) ; validation par la chargée (question A6 à l'ADAC : à ajouter si elle est voulue, noter dans `future-implementation-ideas.md`).
+- **Alternatives écartées** : un fichier par type avec remplacement (action de plus, recto-verso à fusionner par le stagiaire) ; validation par la chargée (question A2 à l'ADAC : à ajouter si elle est voulue, noter dans `future-implementation-ideas.md`).
 
 
 ## G24 — Types sensibles : le formateur voit l'état, jamais les fichiers
 - Date : 2026-11-20
 - **Décision** : un type peut être marqué **sensible**. Pour un type sensible, le formateur de la formation voit seulement l'état (« reçu » ou « manquant ») dans la checklist, mais **ne peut ni lister ni télécharger les fichiers** ; le back l'impose (liste filtrée, téléchargement refusé). La chargée de formation voit et télécharge tout. Le stagiaire voit les siens. Dans la liste fictive : pièce d'identité, justificatif de prise en charge, attestation de handicap.
-- **Pourquoi** : le formateur a besoin de savoir qui est prêt, pas de lire des pièces personnelles (ADAC question A8) ; l'interdit doit venir du back, pas de l'interface.
+- **Pourquoi** : le formateur a besoin de savoir qui est prêt, pas de lire des pièces personnelles (ADAC question A3) ; l'interdit doit venir du back, pas de l'interface.
 - **Alternatives écartées** : cacher aussi l'état au formateur (il ne saurait plus qui est incomplet) ; aucune restriction (pièces d'identité et de santé exposées sans besoin).
 - **Conséquence** : le back filtre `GET /documents` et `GET /documents/{id}/download` selon le rôle et le type ; à vérifier : l'état « reçu » doit venir d'une réponse qui n'expose pas les noms de fichiers sensibles.
 
@@ -179,7 +179,7 @@ Suite du thème : mêmes composants et règles de fichier que 027 (G4), dépôt 
 ## G25 — Délai relatif sur le type, « en retard » affiché ; pas de relance automatique
 - Date : 2026-11-20
 - **Décision** : un type peut porter un **délai optionnel** : N jours **avant le début** ou N jours **après la fin** de la formation. La checklist affiche la date calculée et marque **« en retard »** un type obligatoire encore manquant après cette date (et non marqué « non applicable », G21). Aucun type sans délai n'est jamais en retard. **Pas de relance automatique** : la chargée relance à la main (message groupé, G26).
-- **Pourquoi** : la liste fictive distingue les pièces d'inscription (J-7) de l'évaluation (J+15) ; un délai relatif suit les dates de chaque formation sans les ressaisir. Une relance automatique demanderait un ordonnanceur côté back et une politique de relance que l'ADAC n'a pas définie (question A7).
+- **Pourquoi** : la liste fictive distingue les pièces d'inscription (J-7) de l'évaluation (J+15) ; un délai relatif suit les dates de chaque formation sans les ressaisir. Une relance automatique demanderait un ordonnanceur côté back et une politique de relance que l'ADAC n'a pas définie (question A7 de la première version ; d'après A40, les relances de l'ADAC portent sur les évaluations, `procedures-adac.md` §3, question I3).
 - **Alternatives écartées** : aucun délai (rien ne signale un retard) ; délais plus relances automatiques (ordonnanceur et politique non définis ; à noter dans `future-implementation-ideas.md`).
 
 
@@ -266,6 +266,6 @@ Suite du thème : mêmes composants et règles de fichier que 027 (G4), dépôt 
 - **Décision** : chaque type du catalogue porte **« Fourni par : Le stagiaire / L'ADAC »** (défaut : le stagiaire ; les types existants le restent). Les pièces **de l'ADAC** apparaissent dans l'onglet « Documents ADAC » de la formation, pour la chargée de formation et le formateur, en **créneaux rouges et verts** comme « Mes documents » (G33) : « Pièces à fournir par l'ADAC » avec « X/Y pièces déposées », dépôt depuis le créneau (même convention de nom « <type> - <fichier> »), puis « Autres documents ». Le stagiaire voit la liste simple des documents de la formation, sans créneau. Les pièces de l'ADAC ne comptent **pas** dans « X/Y documents reçus » d'un stagiaire et n'apparaissent pas dans « Mes documents ».
 - **Pourquoi** : la chargée vérifie d'un coup d'œil que tout ce que l'ADAC doit déposer pour une formation l'a été (convocation, programme, feuille d'émargement…), avec le même code visuel que pour les stagiaires.
 - **Back** : colonne `provided_by` (V7) et champ `providedBy` ; changement de schéma accepté par Manon (D66 point 3), journalisé dans `changements-back.md`.
-- **Alternatives écartées** : marquer les types de l'ADAC par un préfixe dans leur nom (fragile, à remplacer ensuite) ; attendre la réponse de l'ADAC à A5 (« qui fournit quoi ? ») : le champ sert quelle que soit la réponse, la liste réelle viendra de l'ADAC.
-- **Questions ouvertes** : la liste réelle des pièces de l'ADAC (A5, `questions-pour-adac.md`).
+- **Alternatives écartées** : marquer les types de l'ADAC par un préfixe dans leur nom (fragile, à remplacer ensuite) ; attendre la réponse de l'ADAC à A5 de la première version (« qui fournit quoi ? ») : le champ sert quelle que soit la réponse, la liste réelle viendra de l'ADAC.
+- **Questions ouvertes** : la liste réelle des pièces de l'ADAC, en partie connue par A40 (programme, convention, convocation, règlement intérieur, notice visio, émargement, attestation : `procedures-adac.md` §3) ; le lieu de remise reste ouvert (A5, `questions-pour-adac.md`).
 
