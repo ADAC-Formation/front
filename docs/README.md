@@ -47,7 +47,7 @@ Un dossier par public. En cas de doute : le dev lit `projet/` et `decisions/`, C
 | `questions-pour-adac.md` | Questions en attente pour l'ADAC, avec colonne de réponse |
 | `procedures-adac.md` | Ce que disent les procédures internes de l'ADAC (A00, A10, A40, D11, charte graphique) : qui fait quoi, déroulé d'une formation, conséquences pour le portail |
 | `notes-adac.md` | Notes manuscrites de Manon du 11 novembre, transcrites et précisées |
-| `synthese-notes-adac.docx` | Version Word à envoyer : tableau des notes et tableau des questions |
+| `synthese-notes-adac.docx` | Version Word à envoyer (29/11) : ce que nous avons compris des procédures, toutes les questions en attente (`questions-pour-adac.md` + Qualiopi §6) avec colonne de réponse, documents à nous envoyer |
 | `qualiopi-criteres.md` | Les 32 indicateurs Qualiopi face au portail |
 | `propositions-qualiopi.md` | Propositions pour la réunion avec l'ADAC |
 | `adac-site-reference.md` | Ce que dit le site officiel de l'ADAC |

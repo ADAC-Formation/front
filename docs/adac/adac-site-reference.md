@@ -74,8 +74,8 @@ Titres : voir la page https://www.adac.asso.fr/formations-2-2/.
 
 ## 9. Questions ouvertes
 
-1. ~~Que signifie « PCB » ?~~ Réponse (2026-11-09) : **Point Conseil Budget**. Reste à demander : « Spécial PCB » (PCB1 à PCB3) est-il un public cible, une catégorie ou un type d'intervenant dans le portail ?
-2. Équivalence « chargée de formation » ↔ `SUPER_ADMIN` : qui, côté ADAC ?
+1. ~~Que signifie « PCB » ?~~ Réponse (2026-11-09) : **Point Conseil Budget**. Reste à demander : « Spécial PCB » (PCB1 à PCB3) est-il un public cible, une catégorie ou un type d'intervenant dans le portail ? **Répondu en partie (A10, 2026-11-29)** : un public cible, avec deux formations dédiées ; lesquelles : `questions-pour-adac.md` D3.
+2. Équivalence « chargée de formation » ↔ `SUPER_ADMIN` : qui, côté ADAC ? **En partie connu (A10, A40)** : responsable administrative et chargée de relation et communication, voir `procedures-adac.md` §1 et `questions-pour-adac.md` F2.
 3. Libellé du rôle formateur : inclusif ou non ?
-4. Charte graphique réelle du site (couleurs, polices, logo) à comparer avec `design-front.md` : extraction à faire avec un navigateur.
+4. ~~Charte graphique réelle du site à comparer avec `design-front.md`~~ : charte de mai 2023 reçue le 2026-11-29 (`procedures-adac.md` §5, NOTES-37).
 5. Champ `reference` (code de formation) à prévoir dans le DTO formation ? À vérifier dans `tech.md`.

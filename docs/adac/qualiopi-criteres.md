@@ -160,10 +160,10 @@ Le critère 7 est le plus fort écart **et** le plus réalisable côté portail 
 1. Qu'a demandé l'auditeur comme preuves lors de la dernière certification (2024) ? Quels indicateurs ont posé problème ?
 2. Une formation ADAC mène-t-elle à une certification professionnelle (indicateurs 3, 7, 16) ?
 3. L'ADAC fait-elle appel à des sous-traitants (indicateur 27) ?
-4. Comment sont collectées aujourd'hui les appréciations et les réclamations (papier, e-mail, Forms) ?
+4. Comment sont collectées aujourd'hui les appréciations et les réclamations (papier, e-mail, Forms) ? **En partie répondu (procédures A40, D11, 2026-11-29)** : les appréciations passent par Framaforms (auto-évaluations, évaluation à chaud, évaluations à froid à 6 mois) ; reste à savoir pour les réclamations (fiche D71, fichier des améliorations E15 ?).
 5. L'ADAC souhaite-t-elle que le portail devienne le **registre officiel** de ces preuves, ou seulement un outil d'appoint ?
 6. Qui sont les référents (pédagogique, administratif, handicap) à afficher dans le portail ?
-7. Les fiches PDF des formations (durée, prix, prérequis, objectifs) doivent-elles être reprises dans le portail ? Elles contiennent probablement déjà les données des indicateurs 1, 5 et 6.
+7. ~~Les fiches PDF des formations doivent-elles être reprises dans le portail ?~~ Remplacé le 2026-11-29 par la demande des matrices B11 (fiche formation) et C13 (programme) : `questions-pour-adac.md` B1.
 8. L'ADAC est-elle soumise à l'obligation légale d'accessibilité numérique (article 47 de la loi du 11 février 2005 : mission de service public, financements publics) ? La réponse décide si la déclaration d'accessibilité (`docs/accessibilite/declaration-accessibilite-brouillon.md`) est obligatoire ou volontaire.
 
 ## 7. Suites possibles (non engagées)
