@@ -1,7 +1,8 @@
 .label {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  /* Pas d'interlettrage négatif : il convenait à Sora, large, mais serre trop Lato (NOTES-37). */
+  letter-spacing: normal;
   font-size: 1.125rem;
   color: var(--color-white);
   overflow-wrap: anywhere;
