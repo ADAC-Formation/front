@@ -72,9 +72,12 @@ select {
   --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
 
   /* Layout */
-  --logo-space: 220px;
-  /* Dégagement sous le logo (position absolue) : 6rem de marge + 180px de logo. Voir PageShell. */
-  --page-top: calc(6rem + 180px);
+  /* Logo (D71) : largeur du dessin (image recadrée, 699 × 375) et place. En px : une image ne suit pas
+     « Grand texte ». 480 px au plus : le dessin source ne fait que 699 px de large (questions ADAC, H1). */
+  --logo-width: clamp(240px, 36vw, 480px);
+  --logo-top: 1.75rem;
+  /* Dégagement sous le logo (position absolue) : sa place + sa hauteur + une marge. Voir PageShell. */
+  --page-top: calc(var(--logo-top) + var(--logo-width) * 375 / 699 + 2.5rem);
   /* Rangée d'icônes de l'en-tête ; sous 640 px le logo passe dessous (D61). */
   --header-row: 4.5rem;
   /* Espace entre un libellé et le champ placé dessous (NOTES-15). */
@@ -110,17 +113,12 @@ select {
   --color-on-action: var(--color-on-yellow);
 }
 
-@media (max-width: 639px) {
+/* Sous 1024 px, les icônes de l'en-tête (sans bulle) toucheraient le logo, qui commence en haut de page
+   depuis son recadrage : il passe sous leur rangée (D61, D71), marge réduite. */
+@media (max-width: 1023px) {
   :root {
-    --page-top: calc(5rem + 180px);
-  }
-}
-
-/* Logo agrandi (NOTES-01) : dès 768 px il mesure jusqu'à 700 px, sa partie visible descend à ≈ 308 px ;
-   le dégagement passe à 6rem + 240px (≈ 336 px) pour que le contenu ne soit pas recouvert. */
-@media (min-width: 768px) {
-  :root {
-    --page-top: calc(6rem + 240px);
+    --logo-top: var(--header-row);
+    --page-top: calc(var(--logo-top) + var(--logo-width) * 375 / 699 + 1.5rem);
   }
 }
 

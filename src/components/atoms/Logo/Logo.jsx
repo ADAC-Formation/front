@@ -10,7 +10,7 @@ const Logo = () => {
     <img
       src={isDark ? logoDark : logoLight}
       alt="ADAC Formation"
-      className={styles.logo}
+      className={isDark ? `${styles.logo} ${styles.dark}` : styles.logo}
     />
   );
 };

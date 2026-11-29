@@ -163,7 +163,7 @@ Base : `rem` / multiples de 4 px. Valeurs courantes observées :
 - « Envoyer un retour » : bouton rond de 3,25 rem fixé en bas à droite (chargée de formation, formateurs), libellé au survol et au focus (D67)
 - Ordinateur (≥ 1024 px) : fixé, sur un fond `--card` arrondi (30 px) ; une fois la page défilée, rassemblé dans une bulle ≡ de 3,25 rem avec la pastille des non lues, qui le déroule au clic (D67)
 - Téléphone et tablette : en haut de la page, il défile avec elle (D67)
-- Logo ADAC à gauche (réserve d'espace `--logo-space`)
+- Logo ADAC centré en haut de page (`atoms/Logo`, position absolue, D71) : images recadrées sur le dessin ; largeur `--logo-width` (240 à 480 px), place `--logo-top` (sous la rangée d'icônes avant 1024 px) ; le contenu commence à `--page-top`, calculé à partir d'eux
 
 ### Menu d'accessibilité (`molecules/Accessibility`)
 - Panneau déroulant aligné sur celui du site ADAC (D60) : Augmenter / Diminuer le texte (paliers 100, 112,5, 125, 150 %), Niveau de gris, Haut contraste, Contraste négatif, Arrière-plan clair, Liens soulignés, Police lisible, Réinitialiser ; puis Plan de site (`/plan-du-site`) et Retour d'expérience (lien externe ADAC)

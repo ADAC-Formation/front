@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { cssSheets, jsxSources, rulesOf, stripComments } from './css-sheets'
 
@@ -42,49 +42,86 @@ describe('bouton de session (LoginButton)', () => {
   })
 })
 
-describe('logo sous la rangée d’icônes sur téléphone', () => {
-  it('index.css définit le jeton --header-row', () => {
-    expect(sheet('src/index.css')).toMatch(/--header-row:\s*[\d.]+rem/)
+// Dimensions d'une image WebP à canal alpha (en-tête VP8X : largeur - 1 et hauteur - 1 sur 3 octets).
+function webpSize(file) {
+  const bytes = readFileSync(file)
+  if (bytes.toString('ascii', 12, 16) !== 'VP8X') throw new Error(`${file} : en-tête VP8X attendu`)
+  return { width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3) }
+}
+
+const LIGHT_LOGO = 'src/assets/Logo/Logo-Blanc.webp'
+const DARK_LOGO = 'src/assets/Logo/Logo-Dark.webp'
+const logoSheet = () => sheet('src/components/atoms/Logo/Logo.module.css')
+const logoRule = (selector) => rulesOf(logoSheet()).find((rule) => rule.selector.trim() === selector)?.body ?? ''
+
+// D71 (NOTES-01) : les images sont recadrées sur le dessin ; la taille du logo est celle du dessin,
+// et le dégagement sous lui (--page-top) se calcule à partir d'elle.
+describe('logo recadré (D71)', () => {
+  it('le logo clair est recadré sur son dessin (plus de marges transparentes)', () => {
+    expect(webpSize(LIGHT_LOGO)).toEqual({ width: 699, height: 375 })
   })
 
-  it('Logo.module.css décale le logo sous --header-row sous 768 px', () => {
-    const css = sheet('src/components/atoms/Logo/Logo.module.css')
-    expect(css).toMatch(/@media\s*\(max-width:\s*767px\)\s*\{[^@]*\.logo[^{]*\{[^}]*top:\s*var\(--header-row\)/)
+  it('le logo sombre est recadré sur son halo, sans le couper', () => {
+    expect(webpSize(DARK_LOGO)).toEqual({ width: 1105, height: 758 })
+  })
+
+  it('reste léger (D63)', () => {
+    expect(statSync(LIGHT_LOGO).size).toBeLessThan(30 * 1024)
+    expect(statSync(DARK_LOGO).size).toBeLessThan(60 * 1024)
+    expect(existsSync('src/assets/Logo/Logo-Dark.png')).toBe(false)
+    expect(existsSync('src/assets/Logo/Logo-Blanc.png')).toBe(false)
+    const jsx = jsxSources['src/components/atoms/Logo/Logo.jsx']
+    expect(jsx).toMatch(/Logo-Blanc\.webp/)
+    expect(jsx).toMatch(/Logo-Dark\.webp/)
   })
 })
 
-describe('taille du logo', () => {
-  const css = () => sheet('src/components/atoms/Logo/Logo.module.css')
-
-  it('prend presque toute la largeur sur téléphone (plafond 420 px pour rester sous --page-top)', () => {
-    expect(css()).toMatch(/@media\s*\(max-width:\s*767px\)\s*\{[^@]*\.logo[^{]*\{[^}]*width:\s*min\(96vw,\s*420px\)/)
+describe('taille et place du logo', () => {
+  // Le dessin source ne fait que 699 px de large : au-delà d'environ 350 px, il est agrandi sur un écran
+  // haute densité. 480 px est le compromis choisi avec Manon en attendant le fichier vectoriel (questions ADAC, H1).
+  it('index.css fixe la largeur du dessin, en px (une image ne suit pas « Grand texte »), 480 px au plus', () => {
+    const width = sheet('src/index.css').match(/--logo-width:\s*clamp\((\d+)px,\s*[\d.]+vw,\s*(\d+)px\)/)
+    expect(width).not.toBeNull()
+    expect(Number(width[2])).toBeLessThanOrEqual(480)
   })
 
-  it('grandit avec la fenêtre sur tablette et ordinateur (76 vw, plafond 700 px, NOTES-01)', () => {
-    expect(css()).toMatch(/width:\s*clamp\(220px,\s*76vw,\s*700px\)/)
+  it('le logo prend cette largeur et se place à --logo-top', () => {
+    expect(logoRule('.logo')).toMatch(/width:\s*var\(--logo-width\)/)
+    expect(logoRule('.logo')).toMatch(/top:\s*var\(--logo-top\)/)
   })
 
-  it('le dégagement sous le logo suit le logo agrandi dès 768 px (partie visible ≈ 0,44 × 700 = 308 px)', () => {
+  // Passage manuel (D71) : recadré, le logo commence en haut de page ; entre 768 et 1023 px, avec
+  // « Grand texte », il touchait l'icône de déconnexion. Sous 1024 px (icônes sans bulle), il passe dessous.
+  it('sous 1024 px, il passe sous la rangée d’icônes de l’en-tête (D61)', () => {
+    expect(sheet('src/index.css')).toMatch(/--header-row:\s*[\d.]+rem/)
     expect(sheet('src/index.css')).toMatch(
-      /@media\s*\(min-width:\s*768px\)\s*\{\s*:root\s*\{\s*--page-top:\s*calc\(6rem\s*\+\s*240px\)/,
+      /@media\s*\(max-width:\s*1023px\)\s*\{\s*:root\s*\{[^}]*--logo-top:\s*var\(--header-row\)/,
     )
+  })
+
+  it('le dégagement sous le logo (--page-top) suit la hauteur réelle du dessin', () => {
+    const { width, height } = webpSize(LIGHT_LOGO)
+    const ratio = new RegExp(
+      `--page-top:\\s*calc\\(var\\(--logo-top\\)\\s*\\+\\s*var\\(--logo-width\\)\\s*\\*\\s*${height}\\s*/\\s*${width}\\s*\\+\\s*[\\d.]+rem\\)`,
+    )
+    const pageTops = sheet('src/index.css').match(/--page-top:[^;]*;/g)
+    expect(pageTops.length).toBeGreaterThan(0)
+    for (const pageTop of pageTops) expect(pageTop).toMatch(ratio)
+  })
+
+  it('le logo sombre, plus grand à cause du halo, place son dessin au même endroit que le clair', () => {
+    const light = webpSize(LIGHT_LOGO)
+    const dark = webpSize(DARK_LOGO)
+    const body = logoRule('.dark')
+    expect(body).toMatch(new RegExp(`width:\\s*calc\\(var\\(--logo-width\\)\\s*\\*\\s*${dark.width}\\s*/\\s*${light.width}\\)`))
+    expect(body).toMatch(/top:\s*calc\(var\(--logo-top\)\s*-\s*var\(--logo-width\)\s*\*\s*193\s*\/\s*699\)/)
+    expect(body).toMatch(/transform:\s*translateX\(calc\(-50%\s*\+\s*var\(--logo-width\)\s*\*\s*13\s*\/\s*699\)\)/)
   })
 })
 
 describe('logo décoratif', () => {
-  it('ne capte pas les clics : son rectangle transparent dépasse sur le contenu', () => {
-    const rule = rulesOf(sheet('src/components/atoms/Logo/Logo.module.css')).find(({ selector }) => /^\s*\.logo\s*$/.test(selector))
-    expect(rule.body).toMatch(/pointer-events:\s*none/)
-  })
-
-  it('les logos sont des WebP légers (D63)', () => {
-    const jsx = jsxSources['src/components/atoms/Logo/Logo.jsx']
-    expect(jsx).toMatch(/Logo-Blanc\.webp/)
-    expect(jsx).toMatch(/Logo-Dark\.webp/)
-    expect(existsSync('src/assets/Logo/Logo-Dark.png')).toBe(false)
-    expect(existsSync('src/assets/Logo/Logo-Blanc.png')).toBe(false)
-    expect(statSync('src/assets/Logo/Logo-Dark.webp').size).toBeLessThan(80 * 1024)
-    expect(statSync('src/assets/Logo/Logo-Blanc.webp').size).toBeLessThan(40 * 1024)
+  it('ne capte pas les clics : le halo du logo sombre dépasse sur le contenu', () => {
+    expect(logoRule('.logo')).toMatch(/pointer-events:\s*none/)
   })
 })
 

@@ -1,21 +1,22 @@
+/* D71 : les images sont recadrées sur le dessin. La largeur et la place viennent de --logo-width et
+   --logo-top (index.css), d'où se calcule aussi le dégagement sous le logo (--page-top). */
 .logo {
   position: absolute;
-  top: 0;
+  top: var(--logo-top);
   left: 50%;
   transform: translateX(-50%);
 
-  width: clamp(220px, 76vw, 700px);
+  width: var(--logo-width);
   height: auto;
 
-  /* Décoratif : son rectangle transparent dépasse sur le contenu et ne doit capter aucun clic (D63). */
+  /* Décoratif : le halo du logo sombre dépasse sur le contenu et ne doit capter aucun clic (D63). */
   pointer-events: none;
 }
 
-/* Sous 768 px l’en-tête (jusqu’à 260 px à 150 % de texte) recouvrirait la partie visible du logo : il passe sous la rangée d'icônes (D61). */
-@media (max-width: 767px) {
-  .logo {
-    top: var(--header-row);
-    /* Plafond 420 px : la zone visible reste au-dessus de --page-top. */
-    width: min(96vw, 420px);
-  }
+/* Logo sombre : l'image (1105 × 758) garde tout son halo blanc ; le dessin y commence à (190, 193) et a la
+   largeur du logo clair (699). On l'agrandit et on la décale pour que le dessin tombe au même endroit. */
+.dark {
+  top: calc(var(--logo-top) - var(--logo-width) * 193 / 699);
+  width: calc(var(--logo-width) * 1105 / 699);
+  transform: translateX(calc(-50% + var(--logo-width) * 13 / 699));
 }
