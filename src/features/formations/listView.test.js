@@ -87,3 +87,16 @@ describe('formatDateRange', () => {
     expect(formatDateRange('2026-03-10', '2026-03-10')).toBe('le 10 mars 2026')
   })
 })
+
+describe('filterFormations par phase', () => {
+  // secours : 10 au 12 mars 2026 ; excel : 2 et 3 février 2026 ; postures : archivée.
+  it('ne garde que les formations de la phase demandée, au jour donné', () => {
+    expect(filterFormations(FORMATIONS, { phase: 'IN_PROGRESS', today: '2026-03-11' })).toEqual([secours])
+    expect(filterFormations(FORMATIONS, { phase: 'FOLLOW_UP', today: '2026-03-11' })).toEqual([excel])
+    expect(filterFormations(FORMATIONS, { phase: 'TO_ARCHIVE', today: '2026-11-29' })).toEqual([secours, excel])
+  })
+
+  it('ignore la phase quand elle est vide', () => {
+    expect(filterFormations(FORMATIONS, { phase: null, today: '2026-03-11' })).toEqual(FORMATIONS)
+  })
+})

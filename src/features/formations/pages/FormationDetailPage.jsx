@@ -13,7 +13,8 @@ import InscritsDocumentsPanel from '../../documents/components/InscritsDocuments
 import MyDocumentsSection from '../../documents/components/MyDocumentsSection'
 import FormationNotice from '../components/FormationNotice'
 import InscritsPanel from '../components/InscritsPanel'
-import { formatDateRange, formateurName, modaliteLabel } from '../formationLabels'
+import { formatDateRange, formatDay, formateurName, modaliteLabel } from '../formationLabels'
+import { FOLLOW_UP_MONTHS, PHASES, followUpEnd, formationPhase, phaseLabel, todayIsoDay } from '../formationPhases'
 import { useArchiveFormation, useFormation } from '../hooks'
 import styles from './FormationPages.module.css'
 
@@ -90,6 +91,9 @@ const FormationDetailPage = () => {
   const isArchived = formation.status === 'ARCHIVED'
   const isManager = MANAGEMENT_ROLES.includes(user?.role)
   const canArchive = user?.role === ROLES.SUPER_ADMIN && !isArchived
+  // Phase au jour local (F27) ; une fois le suivi terminé, la chargée de formation est invitée à archiver.
+  const phase = formationPhase(formation, todayIsoDay())
+  const invitesToArchive = canArchive && phase === PHASES.TO_ARCHIVE
   const hasConflict = archive.error?.status === 409
 
   const confirmArchive = () => {
@@ -120,7 +124,7 @@ const FormationDetailPage = () => {
 
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{formation.intitule}</h1>
-          {isArchived && <span className={styles.badge}>Archivée</span>}
+          <span className={styles.badge}>{phaseLabel(phase, user?.role)}</span>
         </div>
 
         {formation.description && <p className={styles.description}>{formation.description}</p>}
@@ -153,6 +157,12 @@ const FormationDetailPage = () => {
               <Alert variant="error">{archive.error.message}</Alert>
             )}
           </div>
+        )}
+
+        {invitesToArchive && (
+          <p className={styles.phaseNotice}>
+            {`Le suivi de ${FOLLOW_UP_MONTHS} mois après la formation est terminé depuis le ${formatDay(followUpEnd(formation.dateFin))} : vous pouvez archiver cette formation.`}
+          </p>
         )}
 
         {canArchive && (

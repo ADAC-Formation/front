@@ -16,7 +16,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', {
 })
 
 // « 2026-03-10 » (LocalDate du back) → « 10 mars 2026 », sans décalage de fuseau horaire.
-function formatDay(isoDate) {
+export function formatDay(isoDate) {
   const [year, month, day] = isoDate.split('-').map(Number)
   return dateFormat.format(new Date(Date.UTC(year, month - 1, day)))
 }

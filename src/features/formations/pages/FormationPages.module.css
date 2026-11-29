@@ -127,7 +127,9 @@
 .searchContainer {
   display: flex;
   align-items: center;
-  flex: 1;
+  /* Largeur minimale : avec le filtre « Phase » (F27), les menus passent à la ligne au lieu d'écraser la recherche. */
+  flex: 1 1 16rem;
+  min-width: min(16rem, 100%);
   gap: 0.625rem;
 
   height: 46px;
@@ -550,6 +552,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+/* Invitation à archiver une fois le suivi terminé (F27). */
+.phaseNotice {
+  margin: 1rem 0 0;
+
+  color: var(--foreground);
+  font-size: 0.95rem;
 }
 
 .badge {

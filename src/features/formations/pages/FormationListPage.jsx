@@ -15,6 +15,7 @@ import { useExcelExport } from '../../exports/useExcelExport'
 import FormationNotice from '../components/FormationNotice'
 import { formatDateRange, formateurName, modaliteLabel } from '../formationLabels'
 import { useFormations } from '../hooks'
+import { formationPhase, phaseFiltersFor, phaseLabel, todayIsoDay } from '../formationPhases'
 import { FORMATIONS_PAGE_SIZE, SORT_OPTIONS, filterFormations, sortFormations } from '../listView'
 import styles from './FormationPages.module.css'
 
@@ -65,6 +66,7 @@ const FormationListPage = () => {
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('date')
   const [categoryId, setCategoryId] = useState('')
+  const [phase, setPhase] = useState('')
   // Page en état local, pas dans l'URL ; tout changement de filtre ou de tri ramène à la page 1 (F26).
   const [requestedPage, setRequestedPage] = useState(1)
   const cardTitleRef = useRef(null)
@@ -81,11 +83,19 @@ const FormationListPage = () => {
   // Export Excel de toutes les formations, filtres ignorés (E2, E5).
   const exportList = useExcelExport(exportFormations)
 
+  // Phases calculées au jour local (F27) ; le filtre « Phase » ne sert que sur les formations actives.
+  const today = todayIsoDay()
+  const canFilterByPhase = isManager && status === 'ACTIVE'
+
   const formations = useMemo(() => {
     const formateurId = isFormateur && scope === 'mine' ? user.id : null
     const category = categoryId === '' ? null : Number(categoryId)
-    return sortFormations(filterFormations(data ?? [], { search, formateurId, categoryId: category }), sortBy)
-  }, [data, search, sortBy, scope, categoryId, isFormateur, user])
+    const selectedPhase = canFilterByPhase && phase !== '' ? phase : null
+    return sortFormations(
+      filterFormations(data ?? [], { search, formateurId, categoryId: category, phase: selectedPhase, today }),
+      sortBy,
+    )
+  }, [data, search, sortBy, scope, categoryId, phase, canFilterByPhase, today, isFormateur, user])
 
   const count = formations.length
   const { items: pageFormations, page, pageCount } = paginate(formations, requestedPage, FORMATIONS_PAGE_SIZE)
@@ -148,6 +158,20 @@ const FormationListPage = () => {
               {(categories.data ?? []).map(({ id, nom }) => (
                 <option key={id} value={String(id)}>
                   {nom}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {canFilterByPhase && (
+          <div className={styles.sortContainer}>
+            <label htmlFor="phase-formations">Phase</label>
+            <select id="phase-formations" value={phase} onChange={(event) => withPageReset(setPhase)(event.target.value)}>
+              <option value="">Toutes les phases</option>
+              {phaseFiltersFor(user?.role).map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
                 </option>
               ))}
             </select>
@@ -218,7 +242,7 @@ const FormationListPage = () => {
                   title={formation.intitule}
                   category={formation.category.nom}
                   categoryColor={formation.category.couleur}
-                  badge={formation.status === 'ARCHIVED' ? 'Archivée' : undefined}
+                  badge={phaseLabel(formationPhase(formation, today), user?.role)}
                   details={[
                     { icon: CalendarDays, value: formatDateRange(formation.dateDebut, formation.dateFin) },
                     { icon: UserRound, value: formateurName(formation.formateur) },

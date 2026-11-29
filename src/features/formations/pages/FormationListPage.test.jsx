@@ -227,6 +227,75 @@ describe('FormationListPage', () => {
     })
   })
 
+  // Phases (NOTES-22, F27) calculées à partir des dates : seule la date du jour est simulée,
+  // les minuteries restent réelles pour Testing Library.
+  describe('phases', () => {
+    const today = (year, monthIndex, day) => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(year, monthIndex, day, 10))
+    }
+    afterEach(() => vi.useRealTimers())
+
+    it('affiche la phase de chaque formation active', async () => {
+      today(2026, 2, 11) // secours : 10 au 12 mars ; excel : 2 et 3 février
+      mockFormationList()
+      renderList('SUPER_ADMIN')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      expect(card('Premiers secours PSC1')).toHaveTextContent('En cours')
+      expect(card('Excel niveau 1')).toHaveTextContent('Suivi post-formation')
+    })
+
+    it('propose « À archiver » à la chargée de formation une fois le suivi de 6 mois terminé', async () => {
+      today(2026, 10, 29)
+      mockFormationList()
+      renderList('SUPER_ADMIN')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      expect(card('Premiers secours PSC1')).toHaveTextContent('À archiver')
+    })
+
+    it('montre « Terminée » au formateur et au stagiaire, pas « À archiver »', async () => {
+      today(2026, 10, 29)
+      mockFormationList()
+      renderList('ADMIN')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      expect(card('Premiers secours PSC1')).toHaveTextContent('Terminée')
+      expect(screen.queryByText('À archiver')).not.toBeInTheDocument()
+    })
+
+    it('filtre par phase sans nouvel appel au back, et revient à toutes les phases', async () => {
+      today(2026, 2, 11)
+      const calls = mockFormationList()
+      renderList('SUPER_ADMIN')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      const before = calls.count
+      const phase = screen.getByRole('combobox', { name: 'Phase' })
+      await userEvent.selectOptions(phase, 'Suivi post-formation')
+      expect(screen.queryByRole('link', { name: /Premiers secours PSC1/ })).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /Excel niveau 1/ })).toBeInTheDocument()
+      await userEvent.selectOptions(phase, 'Toutes les phases')
+      expect(screen.getByRole('link', { name: /Premiers secours PSC1/ })).toBeInTheDocument()
+      expect(calls.count).toBe(before)
+    })
+
+    it("ne propose pas le filtre sur les formations archivées ni au stagiaire", async () => {
+      mockFormationList()
+      renderList('SUPER_ADMIN')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      await userEvent.click(screen.getByRole('radio', { name: 'Archivées' }))
+      await screen.findByRole('link', { name: /Gestes et postures/ })
+      expect(screen.queryByRole('combobox', { name: 'Phase' })).not.toBeInTheDocument()
+    })
+
+    it("n'affiche pas le filtre au stagiaire, qui voit pourtant la phase", async () => {
+      today(2026, 2, 11)
+      mockFormationList()
+      renderList('STAGIAIRE')
+      await screen.findByRole('link', { name: /Premiers secours PSC1/ })
+      expect(screen.queryByRole('combobox', { name: 'Phase' })).not.toBeInTheDocument()
+      expect(card('Premiers secours PSC1')).toHaveTextContent('En cours')
+    })
+  })
+
   it('ne présente aucune violation d’accessibilité', async () => {
     mockFormationList()
     const { container } = renderList('SUPER_ADMIN')

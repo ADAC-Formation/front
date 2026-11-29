@@ -125,6 +125,57 @@ describe('FormationDetailPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Premiers secours PSC1' })).toBeInTheDocument()
   })
 
+  // Phase de la formation (NOTES-22, F27) : seule la date du jour est simulée.
+  describe('phase', () => {
+    const today = (year, monthIndex, day) => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(year, monthIndex, day, 10))
+    }
+    afterEach(() => vi.useRealTimers())
+
+    it('affiche la phase à côté du titre', async () => {
+      today(2026, 2, 11)
+      mockFormationDetail(secours)
+      mockInscriptions(101)
+      renderDetail('STAGIAIRE', secours)
+      await screen.findByRole('heading', { level: 1, name: 'Premiers secours PSC1' })
+      expect(screen.getByText('En cours')).toBeInTheDocument()
+    })
+
+    it('invite la chargée de formation à archiver une fois le suivi terminé', async () => {
+      today(2026, 10, 29)
+      mockFormationDetail(secours)
+      mockInscriptions(101)
+      renderDetail('SUPER_ADMIN', secours)
+      await screen.findByRole('heading', { level: 1, name: 'Premiers secours PSC1' })
+      expect(screen.getByText('À archiver')).toBeInTheDocument()
+      expect(
+        screen.getByText('Le suivi de 6 mois après la formation est terminé depuis le 12 septembre 2026 : vous pouvez archiver cette formation.'),
+      ).toBeInTheDocument()
+      expect(archiveButton()).toBeInTheDocument()
+    })
+
+    it("n'invite pas à archiver pendant le suivi", async () => {
+      today(2026, 3, 1)
+      mockFormationDetail(secours)
+      mockInscriptions(101)
+      renderDetail('SUPER_ADMIN', secours)
+      await screen.findByRole('heading', { level: 1, name: 'Premiers secours PSC1' })
+      expect(screen.getByText('Suivi post-formation')).toBeInTheDocument()
+      expect(screen.queryByText(/vous pouvez archiver/)).not.toBeInTheDocument()
+    })
+
+    it("ne montre l'invitation ni au formateur ni sur une formation archivée", async () => {
+      today(2026, 10, 29)
+      mockFormationDetail(secours)
+      mockInscriptions(101)
+      renderDetail('ADMIN', secours)
+      await screen.findByRole('heading', { level: 1, name: 'Premiers secours PSC1' })
+      expect(screen.getByText('Terminée')).toBeInTheDocument()
+      expect(screen.queryByText(/vous pouvez archiver/)).not.toBeInTheDocument()
+    })
+  })
+
   describe('documents', () => {
     it.each(['SUPER_ADMIN', 'ADMIN', 'STAGIAIRE'])('%s voit les documents de la formation dans « Documents ADAC »', async (role) => {
       mockFormationDetail(secours)
