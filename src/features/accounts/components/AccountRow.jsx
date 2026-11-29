@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react'
+import { ChevronRight, Mail } from 'lucide-react'
 import { Link } from 'react-router'
 import { ACCOUNT_STATUS, accountStatus, accountStatusLabels, fullName } from '../accountKinds'
 import styles from './AccountRow.module.css'
@@ -12,7 +12,8 @@ const STATUS_COLORS = {
 }
 
 // Ligne de liste, même présentation que les formations : barre de couleur, titre, détails. Le nom est un lien
-// étendu à toute la ligne ; les actions (si fournies) restent cliquables au-dessus.
+// étendu à toute la ligne ; les actions (si fournies) restent cliquables au-dessus. Le chevron, décoratif,
+// signale le détail (D70).
 const AccountRow = ({ account, to, actions }) => {
   const status = accountStatus(account)
 
@@ -36,6 +37,8 @@ const AccountRow = ({ account, to, actions }) => {
       </div>
 
       {actions && <div className={styles.actions}>{actions}</div>}
+
+      <ChevronRight className={styles.chevron} size={20} aria-hidden="true" data-testid="list-chevron" />
     </li>
   )
 }

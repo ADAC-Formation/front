@@ -1,10 +1,12 @@
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import styles from "./ListItem.module.css";
 
-// Carte de liste cliquable : barre et libellé de catégorie (la couleur est fournie par l'appelant),
+// Ligne de liste cliquable (D70) : barre et libellé de catégorie (la couleur est fournie par l'appelant),
 // badge de statut optionnel (en texte : la couleur ne porte jamais seule l'information), détails.
+// Le lien porte le seul titre et couvre toute la ligne ; le chevron, décoratif, signale le détail.
 const ListItem = ({ title, category, categoryColor, badge, details, to }) => (
-  <Link to={to} className={styles.item}>
+  <li className={styles.item}>
     <div
       className={styles.categoryBar}
       style={{
@@ -30,9 +32,11 @@ const ListItem = ({ title, category, categoryColor, badge, details, to }) => (
         {badge && <span className={styles.badge}>{badge}</span>}
       </div>
 
-      <div className={styles.title}>
-        <h2>{title}</h2>
-      </div>
+      <h3 className={styles.title}>
+        <Link to={to} className={styles.link}>
+          {title}
+        </Link>
+      </h3>
 
       <div className={styles.details}>
         {details.map(({ icon: Icon, value }, index) => (
@@ -44,8 +48,8 @@ const ListItem = ({ title, category, categoryColor, badge, details, to }) => (
       </div>
     </div>
 
-    <span className={styles.arrow} aria-hidden="true">→</span>
-  </Link>
+    <ChevronRight className={styles.chevron} size={20} aria-hidden="true" data-testid="list-chevron" />
+  </li>
 );
 
 export default ListItem;

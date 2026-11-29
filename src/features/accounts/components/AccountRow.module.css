@@ -139,6 +139,32 @@
   transform: none;
 }
 
+/* Chevron décoratif dans le flux, après les actions (D70) ; plus foncé au survol et au focus clavier
+   (--foreground, pas l'orange d'action trop pâle sur fond clair, A1). */
+.chevron {
+  flex-shrink: 0;
+  align-self: center;
+
+  color: var(--muted-foreground);
+
+  transition:
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.row:hover .chevron,
+.row:has(.link:focus-visible) .chevron {
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row:hover .chevron,
+  .row:has(.link:focus-visible) .chevron {
+    transform: translateX(2px);
+  }
+}
+
+/* Téléphone : les actions passent sous la ligne (order), le chevron reste à droite du nom. */
 @media (max-width: 639px) {
   .row {
     flex-wrap: wrap;
@@ -146,10 +172,15 @@
   }
 
   .content {
-    flex-basis: calc(100% - 5px - 0.75rem);
+    flex-basis: calc(100% - 5px - 20px - 1.5rem);
+  }
+
+  .chevron {
+    align-self: flex-start;
   }
 
   .actions {
+    order: 1;
     margin-left: calc(5px + 0.75rem);
   }
 }

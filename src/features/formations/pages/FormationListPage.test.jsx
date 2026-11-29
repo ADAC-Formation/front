@@ -20,7 +20,8 @@ function renderList(role, { route = '/formations' } = {}) {
   )
 }
 
-const card = (name) => screen.getByRole('link', { name: new RegExp(name) })
+// La ligne entière (D70 : le lien ne porte que le titre ; catégorie et détails sont dans le `li`).
+const card = (name) => screen.getByRole('link', { name: new RegExp(name) }).closest('li')
 
 describe('FormationListPage', () => {
   it('affiche un état de chargement puis les cartes des formations actives', async () => {
@@ -31,8 +32,8 @@ describe('FormationListPage', () => {
     expect(calls.urls[0]).toContain('status=ACTIVE')
     expect(screen.getByRole('heading', { level: 1, name: 'Formations' })).toBeInTheDocument()
 
+    expect(screen.getByRole('link', { name: 'Premiers secours PSC1' })).toHaveAttribute('href', '/formations/101')
     const secours = card('Premiers secours PSC1')
-    expect(secours).toHaveAttribute('href', '/formations/101')
     expect(secours).toHaveTextContent('du 10 mars 2026 au 12 mars 2026')
     expect(secours).toHaveTextContent('Secourisme')
     expect(secours).toHaveTextContent('Formateur Dev')
@@ -62,7 +63,8 @@ describe('FormationListPage', () => {
     renderList('SUPER_ADMIN')
     await screen.findByRole('link', { name: /Premiers secours PSC1/ })
     await userEvent.click(screen.getByRole('radio', { name: 'Archivées' }))
-    const archived = await screen.findByRole('link', { name: /Gestes et postures/ })
+    await screen.findByRole('link', { name: /Gestes et postures/ })
+    const archived = card('Gestes et postures')
     expect(calls.urls.at(-1)).toContain('status=ARCHIVED')
     expect(archived).toHaveTextContent('Archivée')
     expect(archived).toHaveTextContent('Ancienne catégorie')
@@ -137,7 +139,7 @@ describe('FormationListPage', () => {
     renderList('SUPER_ADMIN')
     await screen.findByRole('link', { name: /Premiers secours PSC1/ })
     await userEvent.selectOptions(screen.getByLabelText('Organiser par :'), 'intitule')
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    const titles = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(titles.indexOf('Excel niveau 1')).toBeLessThan(titles.indexOf('Premiers secours PSC1'))
   })
 

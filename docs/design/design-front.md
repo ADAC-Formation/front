@@ -209,6 +209,9 @@ Dans **Gestion** : **Formations** · **Formateurs** · **Stagiaires** (et **Cat�
 Cartes (titre, dates, modalité, pastille de catégorie colorée + nom, formateur, nombre d'inscrits), filtres
 (statut, catégorie, « Mes formations » par défaut pour un formateur), badge « Archivée » en lecture seule. La couleur
 de la catégorie colore la barre et la pastille, jamais le nom, qui reste dans la couleur du texte (D68).
+Lignes de liste (formations, comptes, D70) : le lien est sur le titre et couvre toute la ligne ; à droite, un chevron
+décoratif en `--muted-foreground`, qui passe en `--foreground` (et se décale de 2 px hors « réduire les animations »)
+au survol et au focus clavier.
 
 ### Messagerie
 Deux volets sur grand écran (conversations à gauche, fil à droite) ; un seul volet à la fois sur petit écran

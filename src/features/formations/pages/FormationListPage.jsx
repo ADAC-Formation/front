@@ -211,7 +211,7 @@ const FormationListPage = () => {
               <p>{`${count} formation${count > 1 ? 's' : ''}`}</p>
             </div>
 
-            <div className={styles.list}>
+            <ul className={styles.list}>
               {pageFormations.map((formation) => (
                 <ListItem
                   key={formation.id}
@@ -228,7 +228,7 @@ const FormationListPage = () => {
                   to={`/formations/${formation.id}`}
                 />
               ))}
-            </div>
+            </ul>
 
             <Pagination page={page} pageCount={pageCount} onPageChange={changePage} />
           </>
