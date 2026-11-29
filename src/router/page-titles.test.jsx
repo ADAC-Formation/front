@@ -1,5 +1,5 @@
 // RGAA 8.6 (audit du 2026-11-28) : chaque page a un titre propre, « <page> – ADAC Formations ».
-import { render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routes } from './router'
@@ -39,20 +39,23 @@ describe('Titre de chaque page (RGAA 8.6)', () => {
     expect(repeated).toEqual([])
   })
 
+  // Le titre est posé par un effet (usePageTitle), après l'affichage de la page : le titre de la page
+  // peut être trouvé avant lui. On attend donc le titre (waitFor), et la navigation passe par act().
+  // Sans cela, le test échouait au hasard sous charge (`npm run check`) : titre de la page précédente.
   it('le titre du navigateur suit la page affichée', async () => {
     mockNoSession()
     const router = renderApp('/login')
     await screen.findByRole('heading', { name: 'Connexion' })
-    expect(document.title).toBe('Connexion – ADAC Formations')
-    await router.navigate('/mentions-legales')
+    await waitFor(() => expect(document.title).toBe('Connexion – ADAC Formations'))
+    await act(() => router.navigate('/mentions-legales'))
     await screen.findByRole('heading', { level: 1, name: 'Mentions légales et confidentialité' })
-    expect(document.title).toBe('Mentions légales et confidentialité – ADAC Formations')
+    await waitFor(() => expect(document.title).toBe('Mentions légales et confidentialité – ADAC Formations'))
   })
 
   it('une adresse inconnue a le titre « Page introuvable »', async () => {
     mockNoSession()
     renderApp('/cette-page-n-existe-pas')
     await screen.findByRole('heading', { level: 1, name: 'Page introuvable' })
-    expect(document.title).toBe('Page introuvable – ADAC Formations')
+    await waitFor(() => expect(document.title).toBe('Page introuvable – ADAC Formations'))
   })
 })
