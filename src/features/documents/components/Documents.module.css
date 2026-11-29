@@ -517,3 +517,21 @@
   justify-content: space-between;
   gap: 0.25rem 1rem;
 }
+
+/* ---------- Relance des pièces manquantes (NOTES-23), en tête de « Documents stagiaires » ---------- */
+
+.reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reminder:empty {
+  display: none;
+}
+
+.reminderStatus {
+  margin: 0;
+  font-size: 0.9rem;
+}

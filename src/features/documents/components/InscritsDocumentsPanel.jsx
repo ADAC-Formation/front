@@ -3,11 +3,13 @@ import { useFormationDocumentTypes } from '../../documentTypes/hooks'
 import { useInscriptions } from '../../formations/hooks'
 import styles from './Documents.module.css'
 import InscritDocumentsDetail from './InscritDocumentsDetail'
+import MissingDocumentsReminder from './MissingDocumentsReminder'
 
 // Onglet « Documents stagiaires » du détail d'une formation (G34), pour la chargée de formation et le
 // formateur : un bloc par inscrit, dans l'ordre de « Liste stagiaires ». Inscrits et types partagent le
 // cache de « Liste stagiaires » : aucun appel de plus. Une erreur des types est signalée ici une fois.
-const InscritsDocumentsPanel = ({ formation }) => {
+// `canRemind` : propose la relance des pièces manquantes (NOTES-23), jamais sur une formation archivée.
+const InscritsDocumentsPanel = ({ formation, canRemind = false }) => {
   const inscriptions = useInscriptions(formation.id)
   const types = useFormationDocumentTypes(formation.id)
   const typesAvailable = !types.isError
@@ -33,6 +35,10 @@ const InscritsDocumentsPanel = ({ formation }) => {
             Réessayer
           </button>
         </div>
+      )}
+
+      {canRemind && inscriptions.data?.length > 0 && types.isSuccess && (
+        <MissingDocumentsReminder formation={formation} inscriptions={inscriptions.data} types={types.data} />
       )}
 
       {inscriptions.data?.length === 0 && <p className={styles.empty}>Aucun stagiaire inscrit</p>}

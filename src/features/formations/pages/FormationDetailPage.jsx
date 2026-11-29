@@ -25,7 +25,7 @@ const BACK_LABEL = 'Retour aux formations'
 
 // Onglets sous les informations (G34) : la chargée de formation et le formateur suivent les inscrits et
 // leurs documents ; le stagiaire voit les documents de l'ADAC et dépose les siens. Le premier est ouvert.
-const sectionTabs = (formation, { isManager, canEnroll }) => {
+const sectionTabs = (formation, { isManager, canEnroll, canRemind }) => {
   const adac = {
     id: 'adac',
     label: 'Documents ADAC',
@@ -34,7 +34,7 @@ const sectionTabs = (formation, { isManager, canEnroll }) => {
   if (isManager) {
     return [
       { id: 'inscrits', label: 'Liste stagiaires', panel: <InscritsPanel formation={formation} canEnroll={canEnroll} /> },
-      { id: 'documents-stagiaires', label: 'Documents stagiaires', panel: <InscritsDocumentsPanel formation={formation} /> },
+      { id: 'documents-stagiaires', label: 'Documents stagiaires', panel: <InscritsDocumentsPanel formation={formation} canRemind={canRemind} /> },
       adac,
     ]
   }
@@ -183,6 +183,8 @@ const FormationDetailPage = () => {
           tabs={sectionTabs(formation, {
             isManager,
             canEnroll: user?.role === ROLES.SUPER_ADMIN && !isArchived,
+            // Relance des pièces manquantes (NOTES-23) : aucune action sur une formation archivée.
+            canRemind: !isArchived,
           })}
         />
       </article>

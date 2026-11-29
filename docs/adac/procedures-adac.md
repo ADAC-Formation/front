@@ -65,7 +65,7 @@ Trois tiers distincts autour du stagiaire : le **commanditaire** (en général l
 |---|---|
 | Beaucoup se passe **après** la date de fin (dépôts, attestations, documents envoyés, 6 mois de suivi, évaluations à froid) | Une formation ne peut pas être archivée (lecture seule) à sa date de fin : phases de formation, NOTES-22 (#93) |
 | Le stagiaire ne fournit, d'après A40, que la **fiche d'inscription** ; tout le reste vient de l'ADAC | La liste fictive (`documents-obligatoires-factices.md`) surestime les pièces du stagiaire : à confirmer (A1) avant de la remplacer |
-| Les relances portent sur les **évaluations**, pas sur des fichiers | NOTES-23 (#94) à revoir avec l'ADAC (I2, I3) |
+| Les relances portent sur les **évaluations**, pas sur des fichiers | NOTES-23 (#94) : relance des pièces manquantes faite (G37) ; relance des évaluations à revoir avec l'ADAC (I2, I3) |
 | Seuil de **4 inscrits**, décision à J-30 | Alerte « effectif insuffisant » sur les formations planifiées (NOTES-39) |
 | Supports = propriété de l'ADAC | Mention sur l'onglet documents du stagiaire (NOTES-36) |
 | Accord pour être recontacté, e-mails déjà envoyés à la main | NOTES-28 à 30 (#99 à #101) |

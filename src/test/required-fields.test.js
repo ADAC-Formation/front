@@ -27,6 +27,7 @@ const EXPECTED = {
   },
   'src/features/messagerie/components/MessageComposer.jsx': { Message: true },
   'src/features/messagerie/pages/GroupMessagePage.jsx': { Message: true },
+  'src/features/documents/components/MissingDocumentsReminderDialog.jsx': { Message: true },
 }
 
 const formFields = (source) =>

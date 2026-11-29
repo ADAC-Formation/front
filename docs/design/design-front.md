@@ -213,6 +213,10 @@ de la catégorie colore la barre et la pastille, jamais le nom, qui reste dans l
 Lignes de liste (formations, comptes, D70) : le lien est sur le titre et couvre toute la ligne ; à droite, un chevron
 décoratif en `--muted-foreground`, qui passe en `--foreground` (et se décale de 2 px hors « réduire les animations »)
 au survol et au focus clavier.
+Relance des pièces manquantes (G37) : bouton secondaire avec une cloche en tête de « Documents stagiaires » ; la
+boîte (560 px, défilement interne) liste un bloc bordé par stagiaire, sa case dans la légende et ses pièces en
+retrait (cibles de 44 px). Les boutons « Annuler » / « Envoyer à N stagiaires » restent collés au bas de la boîte,
+séparés par un filet, pour rester à portée quand la liste défile.
 
 ### Messagerie
 Deux volets sur grand écran (conversations à gauche, fil à droite) ; un seul volet à la fois sur petit écran

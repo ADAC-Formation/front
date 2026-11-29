@@ -2,6 +2,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { deleteDocument, downloadDocument, listDocuments, uploadDocument } from './api'
 import { inscriptionIdOf, validateDocumentFile } from './documentFiles'
 import { saveBlob } from './saveBlob'
+import { sendMessage } from '../messagerie/api'
 import { ROLES } from '../../utils/roles'
 
 // Clé de la liste : formation `['documents', formationId]` (027), inscription
@@ -60,6 +61,50 @@ export function useMyDocuments(formations, user) {
     errors: queries.filter((query) => query.isError).map((query) => query.error),
     refetch: () => queries.filter((query) => query.isError).forEach((query) => query.refetch()),
   }
+}
+
+// Dépôts de chaque inscription d'une formation, sous la clé de `useDocuments({ inscriptionId })` : les blocs
+// de « Documents stagiaires » et la relance (NOTES-23) partagent les mêmes requêtes. `byInscription` ne contient
+// que les listes reçues ; `isSettled` : plus aucune en cours.
+export function useInscriptionsDocuments(inscriptionIds) {
+  const queries = useQueries({
+    queries: inscriptionIds.map((inscriptionId) => ({
+      queryKey: documentsKey({ inscriptionId }),
+      queryFn: () => listDocuments({ inscriptionId }),
+    })),
+  })
+  const byInscription = {}
+  queries.forEach((query, index) => {
+    if (query.data) byInscription[inscriptionIds[index]] = query.data
+  })
+  return {
+    byInscription,
+    isSettled: queries.every((query) => !query.isLoading),
+    hasError: queries.some((query) => query.isError),
+  }
+}
+
+// Relance (NOTES-23) : un message individuel par stagiaire, l'un après l'autre ; un refus n'arrête jamais les
+// suivants. `reminders` : `[{ stagiaire, content }]` ; résultat `{ sent: stagiaires[], failures: [{ stagiaire, message }] }`.
+// Les conversations sont rechargées une fois à la fin.
+export function useSendDocumentReminders() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (reminders) => {
+      const sent = []
+      const failures = []
+      for (const { stagiaire, content } of reminders) {
+        try {
+          await sendMessage({ recipientId: stagiaire.id, content })
+          sent.push(stagiaire)
+        } catch (error) {
+          failures.push({ stagiaire, message: error.message })
+        }
+      }
+      return { sent, failures }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['messages'] }),
+  })
 }
 
 // Envoie les fichiers l'un après l'autre (G4) : un refus (contrôle du front ou erreur du back) est
