@@ -1,21 +1,21 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { deleteDocument, downloadDocument, listDocuments, uploadDocument } from './api'
+import { copyDocument, deleteDocument, downloadDocument, listDocuments, uploadDocument } from './api'
 import { inscriptionIdOf, validateDocumentFile } from './documentFiles'
 import { saveBlob } from './saveBlob'
 import { sendMessage } from '../messagerie/api'
 import { ROLES } from '../../utils/roles'
 
 // Clé de la liste : formation `['documents', formationId]` (027), inscription
-// `['documents', 'inscription', inscriptionId]` (028), compte formateur `['documents', 'user', userId]` (NOTES-07) ;
-// toutes commencent par `['documents']`.
-function documentsKey({ formationId, inscriptionId, userId }) {
+// `['documents', 'inscription', inscriptionId]` (028), compte formateur `['documents', 'user', userId, category]`
+// (NOTES-07, NOTES-08 ; catégorie `QUALIFICATION` si absente, comme le back) ; toutes commencent par `['documents']`.
+function documentsKey({ formationId, inscriptionId, userId, category }) {
   if (formationId != null) return ['documents', formationId]
   if (inscriptionId != null) return ['documents', 'inscription', inscriptionId]
-  return ['documents', 'user', userId]
+  return ['documents', 'user', userId, category ?? 'QUALIFICATION']
 }
 
-// `target` : `{ formationId }`, `{ inscriptionId }` ou `{ userId }`. `enabled: false` : aucun appel (ex. stagiaire non
-// inscrit, sans `inscriptionId`, G11).
+// `target` : `{ formationId }`, `{ inscriptionId }` ou `{ userId, category? }`. `enabled: false` : aucun appel (ex.
+// stagiaire non inscrit, sans `inscriptionId`, G11).
 export function useDocuments(target, { enabled = true } = {}) {
   return useQuery({
     queryKey: documentsKey(target),
@@ -138,6 +138,30 @@ export function useUploadDocuments(target) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: documentsKey(target) }),
   })
   return { upload: mutation.mutate, isPending: mutation.isPending, result: mutation.data, reset: mutation.reset }
+}
+
+// Envoi d'un support dans des formations (NOTES-08, K5, K6) : une copie par formation, l'une après l'autre ; un refus
+// n'arrête jamais les suivantes. Variables : `{ support, formations }` ; résultat `{ sent: formations[],
+// failed: [{ formation, message }] }`. Les documents des formations servies sont rechargés.
+export function useSendSupport() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ support, formations }) => {
+      const sent = []
+      const failed = []
+      for (const formation of formations) {
+        try {
+          await copyDocument(support.id, formation.id)
+          sent.push(formation)
+        } catch (error) {
+          failed.push({ formation, message: error.message })
+        }
+      }
+      return { sent, failed }
+    },
+    onSuccess: ({ sent }) =>
+      Promise.all(sent.map((formation) => queryClient.invalidateQueries({ queryKey: documentsKey({ formationId: formation.id }) }))),
+  })
 }
 
 // Aucune mise à jour optimiste : la liste vient toujours du back. Un 404 (déjà supprimé) la recharge aussi.

@@ -63,7 +63,7 @@ describe('QualificationsSection', () => {
     await within(section).findByText('Aucun fichier pour le moment')
     fireEvent.drop(zoneIn(section), { dataTransfer: { files: [pdf('CV 2026.pdf')] } })
     expect(await within(section).findByText('1 document envoyé')).toBeInTheDocument()
-    expect(calls.uploaded).toEqual([{ fileName: 'CV 2026.pdf', formationId: null, inscriptionId: null, userId: formateur.id }])
+    expect(calls.uploaded).toEqual([{ fileName: 'CV 2026.pdf', formationId: null, inscriptionId: null, userId: formateur.id, category: 'QUALIFICATION' }])
     expect(await within(section).findByText('CV 2026.pdf')).toBeInTheDocument()
   })
 

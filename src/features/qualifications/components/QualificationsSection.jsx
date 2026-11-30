@@ -17,7 +17,7 @@ const QualificationsSection = ({ owner, className }) => {
   const { user } = useCurrentUser()
   const titleId = useId()
   const allowed = canManageQualifications(user, owner)
-  const target = { userId: owner.id }
+  const target = { userId: owner.id, category: 'QUALIFICATION' }
   const files = useDocuments(target, { enabled: allowed })
   const { upload, isPending: isUploading, result, reset: resetUpload } = useUploadDocuments(target)
   const download = useDownloadDocument()

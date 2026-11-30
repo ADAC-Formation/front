@@ -33,18 +33,21 @@ export const DOCUMENTS = [
   },
 ]
 
-// API des documents avec état en mémoire : GET (`?formationId=`, `?inscriptionId=` ou `?userId=`), POST multipart, téléchargement
+// API des documents avec état en mémoire : GET (`?formationId=`, `?inscriptionId=` ou `?userId=` avec `?category=`,
+// `QUALIFICATION` par défaut comme le back ; un document de compte sans `category` compte comme `QUALIFICATION`),
+// POST multipart, copie d'un support dans une formation (`POST /documents/:id/copies` ; `errors.copy` peut être une
+// fonction `(formationId) => erreur | null`, `calls.copied` garde `{ id, formationId }`), téléchargement
 // binaire, DELETE, comme le back. Chaque écriture change la liste renvoyée ensuite. `errors[opération]`
 // (`list`, `upload`, `download`, `delete`) vaut `{ status, message }`, ou `'network'` ; pour `upload`,
 // une fonction `(fileName) => erreur | null` permet de refuser certains fichiers seulement ; pour `list`, une fonction
 // `(inscriptionId ou formationId demandé) => erreur | null` limite l'erreur à une seule liste.
 // `calls` garde les listes (`list`, `listUrls`), les envois reçus (`uploaded` : nom, formationId, inscriptionId ; `null` si absent ;
-// `userId` seulement s'il est envoyé),
+// `userId` et `category` seulement s'ils sont envoyés),
 // les identifiants téléchargés (`downloaded`) et supprimés (`deleted`) ; `state()` renvoie les documents.
 export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = USERS.SUPER_ADMIN } = {}) {
   let documents = initial.map((document) => ({ ...document }))
   let nextId = 900
-  const calls = { list: 0, listUrls: [], uploaded: [], downloaded: [], deleted: [] }
+  const calls = { list: 0, listUrls: [], uploaded: [], copied: [], downloaded: [], deleted: [] }
 
   const failure = (operation, argument) => {
     const configured = errors[operation]
@@ -62,7 +65,12 @@ export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = U
       if (error) return error
       if (params.has('userId')) {
         const userId = Number(params.get('userId'))
-        return HttpResponse.json(documents.filter((document) => document.userId === userId))
+        const category = params.get('category') ?? 'QUALIFICATION'
+        return HttpResponse.json(
+          documents.filter(
+            (document) => document.userId === userId && (document.category ?? 'QUALIFICATION') === category,
+          ),
+        )
       }
       if (params.has('inscriptionId')) {
         const inscriptionId = Number(params.get('inscriptionId'))
@@ -82,7 +90,14 @@ export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = U
       const formationId = idOf('formationId')
       const inscriptionId = idOf('inscriptionId')
       const userId = idOf('userId')
-      calls.uploaded.push({ fileName, formationId, inscriptionId, ...(userId !== null && { userId }) })
+      const category = /name="category"\r\n\r\n([A-Z]+)/.exec(raw)?.[1] ?? null
+      calls.uploaded.push({
+        fileName,
+        formationId,
+        inscriptionId,
+        ...(userId !== null && { userId }),
+        ...(category !== null && { category }),
+      })
       const file = { name: fileName, size: raw.length, type: '' }
       const error = failure('upload', file.name)
       if (error) return error
@@ -95,10 +110,31 @@ export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = U
         formationId,
         inscriptionId,
         userId,
+        category: userId !== null ? (category ?? 'QUALIFICATION') : null,
         createdAt: '2026-11-02T09:00:00',
       }
       documents = [...documents, document]
       return HttpResponse.json(document, { status: 201 })
+    }),
+    http.post(`${API_URL}/documents/:id/copies`, async ({ params, request }) => {
+      const { formationId } = await request.json()
+      calls.copied.push({ id: Number(params.id), formationId })
+      const error = failure('copy', formationId)
+      if (error) return error
+      const source = documents.find((candidate) => candidate.id === Number(params.id))
+      if (!source) return apiError(404, 'Document introuvable')
+      const copy = {
+        ...source,
+        id: nextId++,
+        uploadedBy: trimmedUser(uploader),
+        formationId,
+        inscriptionId: null,
+        userId: null,
+        category: null,
+        createdAt: '2026-11-30T10:00:00',
+      }
+      documents = [...documents, copy]
+      return HttpResponse.json(copy, { status: 201 })
     }),
     http.get(`${API_URL}/documents/:id/download`, ({ params }) => {
       calls.downloaded.push(Number(params.id))

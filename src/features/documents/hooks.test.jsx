@@ -5,8 +5,8 @@ import { ApiError } from '../../api/ApiError'
 import { DOCUMENTS, mockDocumentApi } from '../../test/documents'
 import { USERS } from '../../test/session'
 import { renderWithProviders } from '../../test/render'
-import { downloadDocument, uploadDocument } from './api'
-import { useDeleteDocument, useDocuments, useDownloadDocument, useUploadDocuments } from './hooks'
+import { copyDocument, downloadDocument, uploadDocument } from './api'
+import { useDeleteDocument, useDocuments, useDownloadDocument, useSendSupport, useUploadDocuments } from './hooks'
 import { saveBlob } from './saveBlob'
 
 vi.mock('./saveBlob', () => ({ saveBlob: vi.fn() }))
@@ -321,5 +321,99 @@ describe('uploadDocument : cible', () => {
     const api = mockDocumentApi()
     await expect(uploadDocument(pdf('a.pdf'), target)).rejects.toThrow()
     expect(api.calls.uploaded).toEqual([])
+  })
+
+  it('refuse une catégorie sans userId, sans appel', async () => {
+    const api = mockDocumentApi()
+    await expect(uploadDocument(pdf('a.pdf'), { formationId: 101, category: 'LIBRARY' })).rejects.toThrow()
+    expect(api.calls.uploaded).toEqual([])
+  })
+})
+
+// « Supports à envoyer » d'un formateur (NOTES-08, K4, design D-4) : cible `{ userId, category: 'LIBRARY' }`.
+const SUPPORT = { ...CV, id: 801, fileName: 'Diaporama.pdf', category: 'LIBRARY' }
+
+function CategoryProbe({ category, files = [] }) {
+  const target = { userId: USERS.ADMIN.id, category }
+  const list = useDocuments(target)
+  const { upload, result } = useUploadDocuments(target)
+  return (
+    <section aria-label={category}>
+      <button onClick={() => upload(files)}>{`envoyer ${category}`}</button>
+      {result && <p>{`envoyés ${result.uploaded}`}</p>}
+      <ul>{list.data?.map((document) => <li key={document.id}>{`${category} ${document.fileName}`}</li>)}</ul>
+    </section>
+  )
+}
+
+describe('catégorie des fichiers de compte', () => {
+  it('liste une catégorie avec userId et category, sans mélanger les deux listes', async () => {
+    const api = mockDocumentApi([CV, SUPPORT])
+    renderWithProviders(
+      <>
+        <CategoryProbe category="QUALIFICATION" />
+        <CategoryProbe category="LIBRARY" />
+      </>,
+    )
+    expect(await screen.findByText('LIBRARY Diaporama.pdf')).toBeInTheDocument()
+    expect(await screen.findByText('QUALIFICATION CV Jeanne.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('LIBRARY CV Jeanne.pdf')).not.toBeInTheDocument()
+    expect(screen.queryByText('QUALIFICATION Diaporama.pdf')).not.toBeInTheDocument()
+    expect(api.calls.listUrls.some((url) => url.includes('category=LIBRARY'))).toBe(true)
+  })
+
+  it('envoie la catégorie avec le fichier', async () => {
+    const api = mockDocumentApi([SUPPORT])
+    renderWithProviders(<CategoryProbe category="LIBRARY" files={[pdf('fiche.pdf')]} />)
+    await screen.findByText('LIBRARY Diaporama.pdf')
+    await userEvent.click(screen.getByText('envoyer LIBRARY'))
+    expect(await screen.findByText('LIBRARY fiche.pdf')).toBeInTheDocument()
+    expect(api.calls.uploaded).toEqual([
+      { fileName: 'fiche.pdf', formationId: null, inscriptionId: null, userId: USERS.ADMIN.id, category: 'LIBRARY' },
+    ])
+  })
+})
+
+describe('copyDocument', () => {
+  it('poste { formationId } et renvoie la copie', async () => {
+    const api = mockDocumentApi([SUPPORT])
+    const copy = await copyDocument(SUPPORT.id, 101)
+    expect(api.calls.copied).toEqual([{ id: SUPPORT.id, formationId: 101 }])
+    expect(copy).toMatchObject({ fileName: 'Diaporama.pdf', formationId: 101, userId: null, category: null })
+  })
+})
+
+const FORMATION_A = { id: 101, intitule: 'Formation A' }
+const FORMATION_B = { id: 102, intitule: 'Formation B' }
+
+function SendProbe({ formations }) {
+  const send = useSendSupport()
+  const { data } = useDocuments({ formationId: 101 })
+  return (
+    <>
+      <button onClick={() => send.mutate({ support: SUPPORT, formations })}>envoyer le support</button>
+      {send.data && (
+        <p>{`envoyé ${send.data.sent.map((f) => f.intitule).join(',')} | échec ${send.data.failed
+          .map(({ formation, message }) => `${formation.intitule}: ${message}`)
+          .join(',')}`}</p>
+      )}
+      <ul>{data?.map((document) => <li key={document.id}>{`formation ${document.fileName}`}</li>)}</ul>
+    </>
+  )
+}
+
+describe('useSendSupport', () => {
+  it('copie dans chaque formation, note les échecs sans s’arrêter et recharge les formations servies', async () => {
+    const api = mockDocumentApi([SUPPORT], {
+      errors: { copy: (formationId) => (formationId === 102 ? { status: 409, message: 'La formation est archivée' } : null) },
+    })
+    renderWithProviders(<SendProbe formations={[FORMATION_B, FORMATION_A]} />)
+    await userEvent.click(screen.getByText('envoyer le support'))
+    expect(await screen.findByText('envoyé Formation A | échec Formation B: La formation est archivée')).toBeInTheDocument()
+    expect(api.calls.copied).toEqual([
+      { id: SUPPORT.id, formationId: 102 },
+      { id: SUPPORT.id, formationId: 101 },
+    ])
+    expect(await screen.findByText('formation Diaporama.pdf')).toBeInTheDocument()
   })
 })
