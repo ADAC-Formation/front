@@ -1,6 +1,6 @@
 # Décisions — espace « Documents » du formateur (NOTES-08, élargie)
 
-Statut : **implémenté le 2026-11-30** (change OpenSpec `2026-11-30-formateur-documents`) — front sur la branche `feature/formateur-documents` ; back sur la branche `feature/formateur-supports` (V10), non poussée, à relire par Charlotte (Q26). Décisions numérotées **K** (lettre libre).
+Statut : **implémenté le 2026-11-30** (change OpenSpec `2026-11-30-formateur-documents`) — front poussé sur `dev` (`97923d1`) ; back : PR #38 (V10), à relire et merger par Charlotte (Q26). Décisions numérotées **K** (lettre libre).
 Sources : issue #78 (NOTES-08), `decisions-documents.md` G1 et G18 (« Mes documents » du profil), `decisions-cv-formateurs.md` V1 à V13 (« Parcours et qualifications »).
 Demande de Manon (2026-11-30) : le formateur a une tuile « Documents » ; dedans, des onglets : ses documents personnels, et des documents qu'il garde pour les envoyer dans ses formations (pour chacun, « Envoyer » → liste des formations).
 Constat de départ : aujourd'hui le formateur voit sur `/profile` « Mes documents » (résumé en lecture seule de ce qu'il a déposé dans ses formations, G18) et « Parcours et qualifications » (fichiers rattachés à son compte, NOTES-07). La page « Gestion » du formateur a les tuiles Formations et Profils ; la tuile Documents (catalogue des types) est réservée à la chargée de formation (G32).
