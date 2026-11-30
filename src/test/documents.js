@@ -33,12 +33,13 @@ export const DOCUMENTS = [
   },
 ]
 
-// API des documents avec état en mémoire : GET (`?formationId=` ou `?inscriptionId=`), POST multipart, téléchargement
+// API des documents avec état en mémoire : GET (`?formationId=`, `?inscriptionId=` ou `?userId=`), POST multipart, téléchargement
 // binaire, DELETE, comme le back. Chaque écriture change la liste renvoyée ensuite. `errors[opération]`
 // (`list`, `upload`, `download`, `delete`) vaut `{ status, message }`, ou `'network'` ; pour `upload`,
 // une fonction `(fileName) => erreur | null` permet de refuser certains fichiers seulement ; pour `list`, une fonction
 // `(inscriptionId ou formationId demandé) => erreur | null` limite l'erreur à une seule liste.
-// `calls` garde les listes (`list`, `listUrls`), les envois reçus (`uploaded` : nom, formationId, inscriptionId ; `null` si absent),
+// `calls` garde les listes (`list`, `listUrls`), les envois reçus (`uploaded` : nom, formationId, inscriptionId ; `null` si absent ;
+// `userId` seulement s'il est envoyé),
 // les identifiants téléchargés (`downloaded`) et supprimés (`deleted`) ; `state()` renvoie les documents.
 export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = USERS.SUPER_ADMIN } = {}) {
   let documents = initial.map((document) => ({ ...document }))
@@ -57,8 +58,12 @@ export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = U
       calls.list += 1
       calls.listUrls.push(request.url)
       const params = new URL(request.url).searchParams
-      const error = failure('list', Number(params.get('inscriptionId') ?? params.get('formationId')))
+      const error = failure('list', Number(params.get('inscriptionId') ?? params.get('formationId') ?? params.get('userId')))
       if (error) return error
+      if (params.has('userId')) {
+        const userId = Number(params.get('userId'))
+        return HttpResponse.json(documents.filter((document) => document.userId === userId))
+      }
       if (params.has('inscriptionId')) {
         const inscriptionId = Number(params.get('inscriptionId'))
         return HttpResponse.json(documents.filter((document) => document.inscriptionId === inscriptionId))
@@ -76,7 +81,8 @@ export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = U
       }
       const formationId = idOf('formationId')
       const inscriptionId = idOf('inscriptionId')
-      calls.uploaded.push({ fileName, formationId, inscriptionId })
+      const userId = idOf('userId')
+      calls.uploaded.push({ fileName, formationId, inscriptionId, ...(userId !== null && { userId }) })
       const file = { name: fileName, size: raw.length, type: '' }
       const error = failure('upload', file.name)
       if (error) return error
@@ -88,6 +94,7 @@ export function mockDocumentApi(initial = DOCUMENTS, { errors = {}, uploader = U
         uploadedBy: trimmedUser(uploader),
         formationId,
         inscriptionId,
+        userId,
         createdAt: '2026-11-02T09:00:00',
       }
       documents = [...documents, document]

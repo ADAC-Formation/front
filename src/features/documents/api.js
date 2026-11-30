@@ -4,30 +4,30 @@ import { ApiError } from '../../api/ApiError'
 // Appels vers /documents (contrat : back-readonly/docs/tech.md § 6). Les erreurs arrivent déjà
 // normalisées en ApiError (intercepteur du client).
 
-// Cible d'un document : `{ formationId }` (supports d'une formation) ou `{ inscriptionId }` (documents
-// du stagiaire, 028), jamais les deux : le back exige exactement un des deux (tech.md § 6).
-function assertTarget({ formationId, inscriptionId }) {
-  if ((formationId == null) === (inscriptionId == null)) {
-    throw new TypeError('Cible de document invalide : fournir formationId ou inscriptionId, pas les deux')
+// Cible d'un document : `{ formationId }` (supports d'une formation), `{ inscriptionId }` (documents du
+// stagiaire, 028) ou `{ userId }` (« Parcours et qualifications » d'un formateur, NOTES-07) ; exactement une :
+// le back l'exige (tech.md § 6).
+const TARGET_FIELDS = ['formationId', 'inscriptionId', 'userId']
+
+function targetParams(target) {
+  const fields = TARGET_FIELDS.filter((field) => target[field] != null)
+  if (fields.length !== 1) {
+    throw new TypeError('Cible de document invalide : fournir exactement un de formationId, inscriptionId ou userId')
   }
+  return { [fields[0]]: target[fields[0]] }
 }
 
-const targetParams = ({ formationId, inscriptionId }) =>
-  formationId != null ? { formationId } : { inscriptionId }
-
 export async function listDocuments(target) {
-  assertTarget(target)
   const { data } = await apiClient.get('/documents', { params: targetParams(target) })
   return data
 }
 
-// Un fichier par requête, multipart (champs `file` et `formationId` ou `inscriptionId`). On retire
+// Un fichier par requête, multipart (champs `file` et la cible : `formationId`, `inscriptionId` ou `userId`). On retire
 // l'en-tête JSON par défaut du client pour que le navigateur écrive lui-même le multipart et sa limite.
 export async function uploadDocument(file, target) {
-  assertTarget(target)
+  const [field, value] = Object.entries(targetParams(target))[0]
   const body = new FormData()
   body.append('file', file)
-  const [field, value] = Object.entries(targetParams(target))[0]
   body.append(field, String(value))
   const { data } = await apiClient.post('/documents', body, { headers: { 'Content-Type': undefined } })
   return data

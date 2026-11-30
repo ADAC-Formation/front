@@ -6,11 +6,15 @@ import { sendMessage } from '../messagerie/api'
 import { ROLES } from '../../utils/roles'
 
 // Clé de la liste : formation `['documents', formationId]` (027), inscription
-// `['documents', 'inscription', inscriptionId]` (028) ; les deux commencent par `['documents']`.
-const documentsKey = ({ formationId, inscriptionId }) =>
-  formationId != null ? ['documents', formationId] : ['documents', 'inscription', inscriptionId]
+// `['documents', 'inscription', inscriptionId]` (028), compte formateur `['documents', 'user', userId]` (NOTES-07) ;
+// toutes commencent par `['documents']`.
+function documentsKey({ formationId, inscriptionId, userId }) {
+  if (formationId != null) return ['documents', formationId]
+  if (inscriptionId != null) return ['documents', 'inscription', inscriptionId]
+  return ['documents', 'user', userId]
+}
 
-// `target` : `{ formationId }` ou `{ inscriptionId }`. `enabled: false` : aucun appel (ex. stagiaire non
+// `target` : `{ formationId }`, `{ inscriptionId }` ou `{ userId }`. `enabled: false` : aucun appel (ex. stagiaire non
 // inscrit, sans `inscriptionId`, G11).
 export function useDocuments(target, { enabled = true } = {}) {
   return useQuery({

@@ -1,8 +1,8 @@
-import { Bell, BookOpen, MessageSquare, X } from 'lucide-react'
+import { Bell, BookOpen, MessageSquare, UserRound, X } from 'lucide-react'
 import { describeNotification } from '../notificationTargets'
 import styles from './NotificationItem.module.css'
 
-const ICONS = { message: MessageSquare, formation: BookOpen, other: Bell }
+const ICONS = { message: MessageSquare, formation: BookOpen, account: UserRound, other: Bell }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',

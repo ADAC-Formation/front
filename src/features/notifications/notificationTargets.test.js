@@ -26,6 +26,14 @@ describe('describeNotification', () => {
     }
   })
 
+  it('envoie la notification d’un formateur vers sa fiche (NOTES-07)', () => {
+    expect(describeNotification({ ...base, type: 'QUALIFICATION_UPLOADED', entityType: 'USER', entityId: 4 })).toEqual({
+      kind: 'account',
+      label: 'Formateur',
+      path: '/admin/formateurs/4',
+    })
+  })
+
   it('donne une présentation neutre et aucune cible pour un entityType inconnu', () => {
     expect(describeNotification({ ...base, entityType: 'AUTRE', entityId: 5 })).toEqual({
       kind: 'other',

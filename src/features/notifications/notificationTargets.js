@@ -8,6 +8,8 @@ const KINDS = {
   MESSAGE: { kind: 'message', label: 'Message', pathFor: (id) => `/messages/${id}` },
   // entityId = id de la formation, aussi pour un document déposé.
   FORMATION: { kind: 'formation', label: 'Formation', pathFor: (id) => `/formations/${id}` },
+  // entityId = id d'un formateur : fichier ajouté à son « Parcours et qualifications » (NOTES-07).
+  USER: { kind: 'account', label: 'Formateur', pathFor: (id) => `/admin/formateurs/${id}` },
 }
 
 const NEUTRAL = { kind: 'other', label: 'Notification' }

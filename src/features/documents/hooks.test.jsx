@@ -265,9 +265,57 @@ describe('documents ciblés par inscription', () => {
   })
 })
 
+// « Parcours et qualifications » d'un formateur (NOTES-07, design D-5) : cible `{ userId }`.
+const CV = {
+  id: 701,
+  fileName: 'CV Jeanne.pdf',
+  fileSize: 2048,
+  mimeType: 'application/pdf',
+  uploadedBy: { id: USERS.ADMIN.id, prenom: USERS.ADMIN.prenom, nom: USERS.ADMIN.nom },
+  formationId: null,
+  inscriptionId: null,
+  userId: USERS.ADMIN.id,
+  createdAt: '2026-11-30T09:00:00Z',
+}
+
+function AccountProbe({ files = [] }) {
+  const target = { userId: USERS.ADMIN.id }
+  const list = useDocuments(target)
+  const { upload, result } = useUploadDocuments(target)
+  return (
+    <>
+      <button onClick={() => upload(files)}>envoyer</button>
+      {result && <p>{`envoyés ${result.uploaded}`}</p>}
+      <ul>{list.data?.map((document) => <li key={document.id}>{`liste ${document.fileName}`}</li>)}</ul>
+    </>
+  )
+}
+
+describe('documents rattachés à un compte formateur', () => {
+  it('liste avec le seul paramètre userId', async () => {
+    const api = mockDocumentApi([...DOCUMENTS, CV])
+    renderWithProviders(<AccountProbe />)
+    expect(await screen.findByText('liste CV Jeanne.pdf')).toBeInTheDocument()
+    expect(screen.queryByText('liste Support de cours.pdf')).not.toBeInTheDocument()
+    expect(api.calls.listUrls[0]).toContain(`userId=${USERS.ADMIN.id}`)
+    expect(api.calls.listUrls[0]).not.toMatch(/formationId|inscriptionId/)
+  })
+
+  it('envoie chaque fichier avec le userId seul puis recharge la liste', async () => {
+    const api = mockDocumentApi([CV])
+    renderWithProviders(<AccountProbe files={[pdf('diplome.pdf')]} />)
+    await screen.findByText('liste CV Jeanne.pdf')
+    await userEvent.click(screen.getByText('envoyer'))
+    expect(await screen.findByText('envoyés 1')).toBeInTheDocument()
+    expect(api.calls.uploaded).toEqual([{ fileName: 'diplome.pdf', formationId: null, inscriptionId: null, userId: USERS.ADMIN.id }])
+    expect(await screen.findByText('liste diplome.pdf')).toBeInTheDocument()
+  })
+})
+
 describe('uploadDocument : cible', () => {
   it.each([
     ['les deux', { formationId: 101, inscriptionId: 7 }],
+    ['formation et compte', { formationId: 101, userId: 4 }],
     ['aucun', {}],
   ])('refuse une cible avec %s identifiant, sans appel', async (_label, target) => {
     const api = mockDocumentApi()
