@@ -5,6 +5,7 @@ import {
   reminderCandidates,
   reminderContent,
   remindersToSend,
+  SIGN_OFF,
   validateReminderIntro,
 } from './documentReminders'
 
@@ -45,10 +46,11 @@ describe('reminderCandidates', () => {
 })
 
 describe('reminderContent', () => {
-  it('ajoute à l’introduction la liste des pièces demandées, une par ligne', () => {
+  it('ajoute à l’introduction la liste des pièces demandées, une par ligne, puis la formule de fin', () => {
     expect(reminderContent('  Bonjour,  ', ['Pièce d’identité', 'Diplôme'])).toBe(
-      'Bonjour,\n\n- Pièce d’identité\n- Diplôme',
+      `Bonjour,\n\n- Pièce d’identité\n- Diplôme\n\n${SIGN_OFF}`,
     )
+    expect(SIGN_OFF).toBe('Si vous avez des questions à ce sujet, je suis à votre disposition.')
   })
 })
 
@@ -69,8 +71,8 @@ describe('remindersToSend', () => {
   it('envoie à chaque stagiaire coché les pièces cochées', () => {
     const selection = { 20: new Set([2]), 21: new Set([2]) }
     expect(remindersToSend(candidates, selection, 'Bonjour,')).toEqual([
-      { stagiaire: lea, content: 'Bonjour,\n\n- Diplôme' },
-      { stagiaire: omar, content: 'Bonjour,\n\n- Diplôme' },
+      { stagiaire: lea, content: `Bonjour,\n\n- Diplôme\n\n${SIGN_OFF}` },
+      { stagiaire: omar, content: `Bonjour,\n\n- Diplôme\n\n${SIGN_OFF}` },
     ])
   })
 

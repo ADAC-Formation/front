@@ -23,8 +23,11 @@ export function defaultReminderIntro(formation) {
   )
 }
 
+// Formule de fin, ajoutée après la liste des pièces de chaque message (choix de Manon, 2026-11-30).
+export const SIGN_OFF = 'Si vous avez des questions à ce sujet, je suis à votre disposition.'
+
 export function reminderContent(intro, typeNames) {
-  return `${intro.trim()}\n\n${typeNames.map((name) => `- ${name}`).join('\n')}`
+  return `${intro.trim()}\n\n${typeNames.map((name) => `- ${name}`).join('\n')}\n\n${SIGN_OFF}`
 }
 
 // `selection` : `{ [stagiaireId]: Set<typeId> }` ; absent = stagiaire décoché. Un stagiaire sans pièce cochée

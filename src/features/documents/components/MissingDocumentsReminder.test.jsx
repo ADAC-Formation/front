@@ -93,8 +93,8 @@ describe('MissingDocumentsReminder', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(calls.bodies).toHaveLength(2)
     const byRecipient = Object.fromEntries(calls.bodies.map((body) => [body.recipientIds[0], body]))
-    expect(byRecipient[lea.id].content).toMatch(/\n\n- Diplôme$/)
-    expect(byRecipient[omar.id].content).toMatch(/\n\n- Pièce d’identité$/)
+    expect(byRecipient[lea.id].content).toMatch(/\n\n- Diplôme\n\nSi vous avez des questions à ce sujet, je suis à votre disposition\.$/)
+    expect(byRecipient[omar.id].content).toMatch(/\n\n- Pièce d’identité\n\nSi vous avez des questions/)
     expect(byRecipient[lea.id].filter).toBeUndefined()
     expect(await screen.findByRole('status')).toHaveTextContent('Relance envoyée à 2 stagiaires.')
   })
@@ -111,7 +111,7 @@ describe('MissingDocumentsReminder', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Envoyer à 1 stagiaire' }))
 
     await waitFor(() => expect(calls.bodies).toHaveLength(1))
-    expect(calls.bodies[0]).toEqual({ recipientIds: [lea.id], content: 'Rappel :\n\n- Diplôme' })
+    expect(calls.bodies[0]).toEqual({ recipientIds: [lea.id], content: 'Rappel :\n\n- Diplôme\n\nSi vous avez des questions à ce sujet, je suis à votre disposition.' })
   })
 
   it('écarte un stagiaire dont toutes les pièces sont décochées', async () => {

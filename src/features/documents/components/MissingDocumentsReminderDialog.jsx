@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react'
 import Alert from '../../../components/atoms/Alert/Alert'
 import FormField from '../../../components/molecules/FormField/FormField'
 import { useModalFocus } from '../../../hooks/useModalFocus'
-import { defaultReminderIntro, remindersToSend, validateReminderIntro } from '../documentReminders'
+import { defaultReminderIntro, remindersToSend, SIGN_OFF, validateReminderIntro } from '../documentReminders'
 import { useSendDocumentReminders } from '../hooks'
 import styles from './MissingDocumentsReminderDialog.module.css'
 
@@ -84,7 +84,7 @@ const MissingDocumentsReminderDialog = ({ formation, candidates, onSent, onCance
         </h2>
         <p className={styles.intro}>
           Chaque stagiaire coché reçoit un message individuel, avec une notification : le texte ci-dessous, suivi de
-          la liste de ses pièces cochées.
+          la liste de ses pièces cochées, puis de « {SIGN_OFF} »
         </p>
 
         {result && (
