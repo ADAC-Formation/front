@@ -61,10 +61,6 @@ const QualificationsSection = ({ owner, className }) => {
   return (
     <section className={className} aria-labelledby={titleId}>
       <h2 id={titleId} className={styles.title}>Parcours et qualifications</h2>
-      <p className={styles.help}>
-        CV, diplômes, certificats : ces fichiers attestent des compétences du formateur (Qualiopi, indicateur 21).
-        Seuls le formateur et la chargée de formation les voient.
-      </p>
 
       <div className={documentStyles.notices}>
         <UploadNotices result={result} />

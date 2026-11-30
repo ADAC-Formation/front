@@ -39,14 +39,13 @@ function renderSection({ role = 'SUPER_ADMIN', owner = formateur } = {}) {
 beforeEach(() => saveBlob.mockClear())
 
 describe('QualificationsSection', () => {
-  it('liste les fichiers du formateur, avec une aide sur leur usage', async () => {
+  it('liste les fichiers du formateur', async () => {
     const { calls } = mockDocumentApi(FILES)
     renderSection()
     const section = await region()
     expect(within(section).getByRole('heading', { level: 2, name: 'Parcours et qualifications' })).toBeInTheDocument()
     expect(await within(section).findByText('CV Formateur.pdf')).toBeInTheDocument()
     expect(within(section).getByText('Diplôme.pdf')).toBeInTheDocument()
-    expect(within(section).getByText(/Seuls le formateur et la chargée de formation/)).toBeInTheDocument()
     expect(calls.listUrls[0]).toContain(`userId=${formateur.id}`)
   })
 
