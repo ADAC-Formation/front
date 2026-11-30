@@ -12,6 +12,8 @@ import { FORMATEURS, STAGIAIRES, mockAccountList } from '../../../test/accounts'
 import {
   CONVERSATIONS,
   FORMATEUR_ANNE,
+  STAGIAIRE_LEA,
+  makeMessage,
   mockConversations,
   mockMarkRead,
   mockSendMessage,
@@ -425,5 +427,82 @@ describe('MessagesPage — nouvelle conversation', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle conversation' }))
     expect(await screen.findByText('Impossible de charger les destinataires.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+  })
+})
+
+// NOTES-06 : filtre « Formation » de la liste, pour la chargée de formation et le formateur.
+describe('MessagesPage — filtre par formation', () => {
+  const formation = (id, intitule, status = 'ACTIVE') => ({ id, intitule, status, dateDebut: '2027-02-02', dateFin: '2027-02-04' })
+  const SECOURS = formation(7, 'Premiers secours')
+  const ACCUEIL = formation(8, 'Accueil du public')
+  const ANCIENNE = formation(9, 'Bureautique', 'ARCHIVED')
+  const conversationWith = (participant, formations) => ({
+    conversationId: participant.id,
+    participant,
+    lastMessage: makeMessage({ id: participant.id, sender: participant, recipients: [], content: 'Bonjour' }),
+    unreadCount: 0,
+    formations,
+  })
+  const CONVERSATIONS_WITH_FORMATIONS = [
+    conversationWith(FORMATEUR_ANNE, [SECOURS, ANCIENNE]),
+    conversationWith(STAGIAIRE_LEA, [ACCUEIL]),
+  ]
+  const formationSelect = () => screen.findByRole('combobox', { name: /^Formation/ })
+
+  it('propose à la chargée de formation les formations des conversations, archivées à part', async () => {
+    mockSession('SUPER_ADMIN')
+    mockConversations(CONVERSATIONS_WITH_FORMATIONS)
+    renderPage('/messages')
+    const select = await formationSelect()
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Toutes les formations',
+      'Accueil du public',
+      'Premiers secours',
+      'Bureautique',
+    ])
+    expect(within(select).getByRole('group', { name: 'Archivées' })).toBeInTheDocument()
+  })
+
+  it('ne garde que les conversations de la formation choisie', async () => {
+    mockSession('SUPER_ADMIN')
+    mockConversations(CONVERSATIONS_WITH_FORMATIONS)
+    renderPage('/messages')
+    await userEvent.selectOptions(await formationSelect(), '7')
+    expect(screen.getByText('Anne Martin')).toBeInTheDocument()
+    expect(screen.queryByText('Léa Petit')).not.toBeInTheDocument()
+    expect(screen.getByText('1 conversation')).toBeInTheDocument()
+    await userEvent.selectOptions(await formationSelect(), 'all')
+    expect(screen.getByText('Léa Petit')).toBeInTheDocument()
+  })
+
+  it('est aussi proposé au formateur', async () => {
+    mockSession('ADMIN')
+    mockConversations([conversationWith(STAGIAIRE_LEA, [ACCUEIL])])
+    renderPage('/messages')
+    expect(await formationSelect()).toBeInTheDocument()
+  })
+
+  it('n’est pas proposé au stagiaire', async () => {
+    mockSession('STAGIAIRE')
+    mockConversations([conversationWith(FORMATEUR_ANNE, [SECOURS])])
+    renderPage('/messages')
+    await screen.findByText('Anne Martin')
+    expect(screen.queryByRole('combobox', { name: /^Formation/ })).not.toBeInTheDocument()
+  })
+
+  it('n’apparaît pas quand aucune conversation n’a de formation', async () => {
+    mockSession('SUPER_ADMIN')
+    mockConversations()
+    renderPage('/messages')
+    await screen.findByText('Anne Martin')
+    expect(screen.queryByRole('combobox', { name: /^Formation/ })).not.toBeInTheDocument()
+  })
+
+  it('n’a aucune violation d’accessibilité avec le filtre', async () => {
+    mockSession('SUPER_ADMIN')
+    mockConversations(CONVERSATIONS_WITH_FORMATIONS)
+    const { container } = renderPage('/messages')
+    await formationSelect()
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

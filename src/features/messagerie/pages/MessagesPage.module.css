@@ -323,3 +323,17 @@
 .notice {
   margin-top: 1.25rem;
 }
+
+/* Filtre « Formation » (NOTES-06) : un intitulé long ne doit pas faire déborder la barre d'outils sur
+   téléphone ; le menu rétrécit (texte tronqué par le navigateur) et reste borné sur grand écran. */
+.formationFilter {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.formationFilter select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 22rem;
+  text-overflow: ellipsis;
+}

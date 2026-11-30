@@ -1,6 +1,6 @@
 import { USERS } from '../../test/session'
 import { FORMATEUR_ANNE, STAGIAIRE_LEA } from '../../test/messages'
-import { filterConversations, hasActiveFilters } from './conversationFilters'
+import { filterConversations, formationOptions, hasActiveFilters } from './conversationFilters'
 
 const conversation = (participant, unreadCount = 0) => ({
   conversationId: participant.id,
@@ -71,5 +71,50 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ status: 'unread' })).toBe(true)
     expect(hasActiveFilters({ role: 'ADMIN' })).toBe(true)
     expect(hasActiveFilters({ search: 'a' })).toBe(true)
+  })
+})
+
+// NOTES-06 : filtre « Formation », d'après les formations de l'interlocuteur renvoyées par le back.
+const formation = (id, intitule, status = 'ACTIVE') => ({ id, intitule, status, dateDebut: '2027-02-02', dateFin: '2027-02-04' })
+const SECOURS = formation(7, 'Premiers secours')
+const ACCUEIL = formation(8, 'Accueil du public')
+const ANCIENNE = formation(9, 'Bureautique', 'ARCHIVED')
+const withFormations = [
+  { ...anne, formations: [SECOURS, ANCIENNE] },
+  { ...lea, formations: [SECOURS, ACCUEIL] },
+  { ...chargee, formations: [] },
+]
+
+describe('filtre par formation', () => {
+  it('ne garde que les interlocuteurs de la formation choisie, identifiant en texte ou en nombre', () => {
+    expect(ids(filterConversations(withFormations, { formation: '7' }))).toEqual([10, 20])
+    expect(ids(filterConversations(withFormations, { formation: 8 }))).toEqual([20])
+    expect(ids(filterConversations(withFormations, { formation: 'all' }))).toEqual([10, 20, 1])
+  })
+
+  it('écarte une conversation sans formations connues', () => {
+    expect(ids(filterConversations(all, { formation: '7' }))).toEqual([])
+  })
+
+  it('compte comme un filtre actif', () => {
+    expect(hasActiveFilters({ formation: '7' })).toBe(true)
+    expect(hasActiveFilters({ formation: 'all' })).toBe(false)
+  })
+})
+
+describe('formationOptions', () => {
+  it('propose chaque formation une fois, en cours et à venir d’abord, archivées à part, par intitulé', () => {
+    expect(formationOptions(withFormations)).toEqual({
+      current: [
+        { id: 8, intitule: 'Accueil du public' },
+        { id: 7, intitule: 'Premiers secours' },
+      ],
+      archived: [{ id: 9, intitule: 'Bureautique' }],
+    })
+  })
+
+  it('ne propose rien sans formations (back plus ancien, ou aucune conversation)', () => {
+    expect(formationOptions(all)).toEqual({ current: [], archived: [] })
+    expect(formationOptions(undefined)).toEqual({ current: [], archived: [] })
   })
 })

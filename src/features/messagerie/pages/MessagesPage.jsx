@@ -10,6 +10,7 @@ import ConversationList from '../components/ConversationList'
 import MessageComposer from '../components/MessageComposer'
 import NewConversation from '../components/NewConversation'
 import Thread from '../components/Thread'
+import { formationOptions } from '../conversationFilters'
 import { useConversations, useThread } from '../hooks'
 import { displayName } from '../messageLabels'
 import { canWriteTo } from '../recipients'
@@ -92,6 +93,32 @@ const FILTERS = [
 
 const ROLE_OPTIONS = [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.STAGIAIRE]
 
+// Filtre « Formation » (NOTES-06) : chargée de formation et formateur, d'après les formations des interlocuteurs
+// renvoyées par le back ; absent tant qu'aucune conversation n'en a.
+const FormationFilter = ({ value, onChange }) => {
+  const { data: conversations } = useConversations()
+  const { current, archived } = formationOptions(conversations)
+  if (current.length === 0 && archived.length === 0) return null
+
+  const options = (list) =>
+    list.map(({ id, intitule }) => (
+      <option key={id} value={String(id)}>
+        {intitule}
+      </option>
+    ))
+
+  return (
+    <div className={`${styles.sortContainer} ${styles.formationFilter}`}>
+      <label htmlFor="conversations-formation">Formation :</label>
+      <select id="conversations-formation" value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="all">Toutes les formations</option>
+        {current.length > 0 && <optgroup label="En cours et à venir">{options(current)}</optgroup>}
+        {archived.length > 0 && <optgroup label="Archivées">{options(archived)}</optgroup>}
+      </select>
+    </div>
+  )
+}
+
 const sentLabel = (count) => `Message envoyé à ${count} ${count === 1 ? 'destinataire' : 'destinataires'}`
 
 const MessagesPage = () => {
@@ -108,6 +135,7 @@ const MessagesPage = () => {
   const canWriteToGroups = MANAGEMENT_ROLES.includes(user?.role)
   const [filter, setFilter] = useState('all')
   const [role, setRole] = useState('all')
+  const [formation, setFormation] = useState('all')
   const [search, setSearch] = useState('')
   const [creating, setCreating] = useState(false)
 
@@ -163,6 +191,8 @@ const MessagesPage = () => {
             ))}
           </select>
         </div>
+
+        {canWriteToGroups && <FormationFilter value={formation} onChange={setFormation} />}
       </section>
 
       <fieldset className={styles.filters}>
@@ -187,7 +217,7 @@ const MessagesPage = () => {
       <div className={styles.host}>
         <div className={styles.layout} data-view={userId ? 'thread' : 'list'}>
           <section className={styles.listPane} aria-label="Conversations">
-            <ConversationList activeUserId={userId} filters={{ status: filter, role, search }} />
+            <ConversationList activeUserId={userId} filters={{ status: filter, role, search, formation }} />
           </section>
 
           <section className={styles.threadPane} aria-label="Fil de discussion">
