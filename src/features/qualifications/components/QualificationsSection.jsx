@@ -13,7 +13,8 @@ import styles from './QualificationsSection.module.css'
 // « Parcours et qualifications » d'un formateur (NOTES-07, indicateur Qualiopi 21 ; V2–V10, design D-5) : CV,
 // diplômes, certificats, plusieurs fichiers sans type. `owner` : le compte formateur ; sur son profil, le formateur
 // lui-même. Rien n'est rendu ni demandé à qui n'a pas le droit de voir (V4). Les noms de fichiers sont du texte.
-const QualificationsSection = ({ owner, className }) => {
+// `titleClassName` : habillage du titre (masqué visuellement dans un onglet de « Mes documents », G34).
+const QualificationsSection = ({ owner, className, titleClassName = styles.title }) => {
   const { user } = useCurrentUser()
   const titleId = useId()
   const allowed = canManageQualifications(user, owner)
@@ -60,7 +61,7 @@ const QualificationsSection = ({ owner, className }) => {
 
   return (
     <section className={className} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.title}>Parcours et qualifications</h2>
+      <h2 id={titleId} className={titleClassName}>Parcours et qualifications</h2>
 
       <div className={documentStyles.notices}>
         <UploadNotices result={result} />

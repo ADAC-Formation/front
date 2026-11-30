@@ -29,6 +29,15 @@ const documentsTile = {
   listPath: "/admin/documents",
 };
 
+// Documents du formateur (NOTES-08, K1, K9) : sa page « Mes documents », jamais le catalogue des types.
+const formateurDocumentsTile = {
+  label: "Documents",
+  icon: <FileText />,
+  color: "var(--color-pink)",
+  listLabel: "Mes documents",
+  listPath: "/mes-documents",
+};
+
 // Profils : les deux listes ; la création d'un profil se fait depuis chaque liste.
 const profilesTile = {
   label: "Profils",
@@ -50,6 +59,7 @@ const ManagementMenu = () => {
     ? [formationsTile, documentsTile, profilesTile]
     : [
         { ...formationsTile, createPath: undefined, managePath: undefined },
+        formateurDocumentsTile,
         profilesTile,
       ];
 

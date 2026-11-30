@@ -18,18 +18,19 @@ const COPY = {
   },
 }
 
-// Résumé « Mes documents » du profil du stagiaire (TICKET-028, G16) ou du formateur (NOTES-08) : tous les
-// dépôts de `user`, le plus récent d'abord, avec la formation où chacun a été déposé (lien vers sa page).
-// Lecture seule : on dépose, télécharge et supprime depuis la page de la formation. Le nom des fichiers et
-// les messages du back sont rendus en texte. `className` : habillage de section fourni par la page.
-const DocumentsSummary = ({ user, className }) => {
+// Résumé des dépôts de `user` : « Mes documents » du profil du stagiaire (TICKET-028, G16), ou onglet « Envoyés dans
+// mes formations » de la page « Mes documents » du formateur (NOTES-08, K2) ; le plus récent d'abord, avec la
+// formation où chacun a été déposé (lien vers sa page). Lecture seule : on dépose, télécharge et supprime depuis la
+// page de la formation. Le nom des fichiers et les messages du back sont rendus en texte. `className` : habillage de
+// section fourni par la page ; `title` et `titleClassName` : le titre et son habillage (masqué dans un onglet, G34).
+const DocumentsSummary = ({ user, className, title = 'Mes documents', titleClassName }) => {
   const formations = useFormations()
   const mine = useMyDocuments(formations.data ?? [], user)
   const copy = COPY[user.role] ?? COPY[ROLES.ADMIN]
 
   return (
     <section className={className}>
-      <h2>Mes documents</h2>
+      <h2 className={titleClassName}>{title}</h2>
 
       {formations.isLoading && <p role="status">Chargement…</p>}
 

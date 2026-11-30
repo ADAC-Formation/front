@@ -44,16 +44,28 @@ describe('ManagementMenu', () => {
       )
     })
 
-    it('le formateur voit deux tuiles, sans action de création (elle mène à « Accès refusé »)', async () => {
+    it('le formateur voit Formations, Documents et Profils, sans action de création (elle mène à « Accès refusé »)', async () => {
       renderMenu('ADMIN')
       expect(await screen.findByRole('link', { name: 'Consulter formations existantes' })).toHaveAttribute(
         'href',
         '/admin/formations',
       )
       const titles = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-      expect(titles).toEqual(['Formations', 'Profils'])
+      expect(titles).toEqual(['Formations', 'Documents', 'Profils'])
       expect(screen.queryByRole('link', { name: /^Créer/ })).not.toBeInTheDocument()
       expect(screen.queryByRole('link', { name: /type de document|types existants/i })).not.toBeInTheDocument()
+    })
+
+    // NOTES-08 (K1, K9) : sa tuile « Documents » mène à « Mes documents », jamais au catalogue.
+    it('la tuile Documents du formateur mène à « Mes documents »', async () => {
+      renderMenu('ADMIN')
+      expect(await screen.findByRole('link', { name: 'Mes documents' })).toHaveAttribute('href', '/mes-documents')
+    })
+
+    it('la chargée de formation n’a pas de lien « Mes documents »', async () => {
+      renderMenu('SUPER_ADMIN')
+      await screen.findByRole('link', { name: 'Consulter les types existants' })
+      expect(screen.queryByRole('link', { name: 'Mes documents' })).not.toBeInTheDocument()
     })
   })
 

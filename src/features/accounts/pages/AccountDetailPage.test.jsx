@@ -542,4 +542,38 @@ describe('AccountDetailPage', () => {
       expect(screen.queryByRole('region', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
     })
   })
+
+  describe('« Supports à envoyer » d’un formateur (NOTES-08, K3, K7)', () => {
+    const support = {
+      id: 801,
+      fileName: 'Diaporama Anne.pdf',
+      fileSize: 2048,
+      mimeType: 'application/pdf',
+      uploadedBy: { id: 10, prenom: 'Anne', nom: 'Martin' },
+      formationId: null,
+      inscriptionId: null,
+      userId: 10,
+      category: 'LIBRARY',
+      createdAt: '2026-11-30T09:00:00Z',
+    }
+
+    it('la chargée de formation voit les supports à côté des qualifications, avec « Envoyer »', async () => {
+      mockAccount(FORMATEURS[0])
+      renderDetail('formateurs', 10, 'SUPER_ADMIN', { qualifications: [support] })
+      const section = await screen.findByRole('region', { name: 'Supports à envoyer' })
+      expect(await within(section).findByText('Diaporama Anne.pdf')).toBeInTheDocument()
+      expect(within(section).getByRole('button', { name: 'Envoyer Diaporama Anne.pdf' })).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Parcours et qualifications' })).toBeInTheDocument()
+    })
+
+    it('un formateur sur la fiche d’un autre : pas de section', async () => {
+      const { calls } = mockDocumentApi([support])
+      mockAccount(FORMATEURS[0])
+      renderDetail('formateurs', 10, 'ADMIN')
+      await screen.findByRole('heading', { level: 1, name: 'Anne Martin' })
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(screen.queryByRole('region', { name: 'Supports à envoyer' })).not.toBeInTheDocument()
+      expect(calls.list).toBe(0)
+    })
+  })
 })

@@ -61,6 +61,14 @@ export const routes = [
             ],
           },
 
+          // « Mes documents » du formateur (NOTES-08, K1) : formateur seulement.
+          {
+            element: <RequireRole roles={[ROLES.ADMIN]} />,
+            children: [
+              { path: "mes-documents", ...titled("Mes documents"), ...lazyPage(() => import("../features/supports/pages/FormateurDocumentsPage")) },
+            ],
+          },
+
           // Création de formation et catégories : chargée de formation seulement.
           {
             element: <RequireRole roles={[ROLES.SUPER_ADMIN]} />,

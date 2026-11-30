@@ -1,0 +1,31 @@
+/* Page « Mes documents » du formateur (NOTES-08) : même titre que le profil, onglets comme le détail d'une formation. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  margin: 1.5rem 0 0;
+
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+
+  color: var(--foreground);
+}
+
+.tabs {
+  margin-top: 2rem;
+}
+
+/* Titre d'une section lu par les lecteurs d'écran, masqué à l'écran : l'onglet l'affiche déjà (G34). */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

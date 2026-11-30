@@ -39,15 +39,16 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('group', { name: 'Zone de dépôt de documents' })).not.toBeInTheDocument()
   })
 
-  it('formateur : résumé « Mes documents » de ses propres dépôts, avec le lien vers la formation (NOTES-08)', async () => {
-    mockFormationList([FORMATIONS[0]])
-    mockDocumentApi([{ ...myDocument, uploadedBy: USERS.ADMIN, formationId: 101, inscriptionId: null }], {
-      uploader: USERS.ADMIN,
-    })
+  // NOTES-08 (K2) : les fichiers du formateur sont sur « Mes documents » ; son profil n'a plus aucune section de
+  // documents et n'appelle ni /documents ni /formations (un appel non déclaré ferait échouer le test).
+  it('formateur : ni « Mes documents » ni « Parcours et qualifications », et aucun appel aux documents', async () => {
     renderProfile('ADMIN')
-    expect(await screen.findByRole('heading', { level: 2, name: 'Mes documents' })).toBeInTheDocument()
-    const item = (await screen.findByText('Justificatif.pdf')).closest('li')
-    expect(within(item).getByRole('link', { name: 'Premiers secours PSC1' })).toHaveAttribute('href', '/formations/101')
+    // « Mes informations » attend la session : les sections du rôle seraient déjà rendues.
+    expect(await screen.findByRole('heading', { level: 2, name: 'Mes informations' })).toBeInTheDocument()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(screen.queryByRole('heading', { name: 'Mes documents' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Supports à envoyer' })).not.toBeInTheDocument()
   })
 
   it('SUPER_ADMIN : titre seul, sans « Mes documents » ni aucun appel (formations ou documents)', async () => {
@@ -56,17 +57,6 @@ describe('ProfilePage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Mon profil' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Mes documents' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
-  })
-
-  it('formateur : « Parcours et qualifications » liste ses fichiers et propose le dépôt (NOTES-07)', async () => {
-    mockFormationList([])
-    const cv = { ...myDocument, id: 701, fileName: 'CV Formateur.pdf', uploadedBy: USERS.ADMIN, inscriptionId: null, userId: USERS.ADMIN.id }
-    const { calls } = mockDocumentApi([cv], { uploader: USERS.ADMIN })
-    renderProfile('ADMIN')
-    const section = await screen.findByRole('region', { name: 'Parcours et qualifications' })
-    expect(await within(section).findByText('CV Formateur.pdf')).toBeInTheDocument()
-    expect(within(section).getByRole('group', { name: 'Zone de dépôt de documents' })).toBeInTheDocument()
-    expect(calls.listUrls.some((url) => url.includes(`userId=${USERS.ADMIN.id}`))).toBe(true)
   })
 
   it('stagiaire : pas de « Parcours et qualifications »', async () => {

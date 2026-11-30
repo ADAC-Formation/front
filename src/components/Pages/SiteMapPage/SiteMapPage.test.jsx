@@ -36,6 +36,18 @@ describe('SiteMapPage', () => {
     expect(screen.queryByRole('link', { name: 'Documents' })).not.toBeInTheDocument()
   })
 
+  // NOTES-08 : « Mes documents » du formateur (K1).
+  it('ajoute « Mes documents » pour le formateur seulement', async () => {
+    renderMap('ADMIN')
+    expect(await screen.findByRole('link', { name: 'Mes documents' })).toHaveAttribute('href', '/mes-documents')
+  })
+
+  it.each(['SUPER_ADMIN', 'STAGIAIRE'])('ne montre pas « Mes documents » au rôle %s', async (role) => {
+    renderMap(role)
+    await screen.findByRole('heading', { level: 1, name: 'Plan de site' })
+    expect(screen.queryByRole('link', { name: 'Mes documents' })).not.toBeInTheDocument()
+  })
+
   it('n’a aucune violation d’accessibilité (jest-axe)', async () => {
     const { container } = renderMap('ADMIN')
     await screen.findByRole('heading', { level: 1 })

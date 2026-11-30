@@ -15,7 +15,8 @@ import styles from './SupportsSection.module.css'
 // « Supports à envoyer » d'un formateur (NOTES-08, K2–K9, design D-5) : les fichiers qu'il garde sur son compte pour
 // les envoyer, en copie, dans ses formations. `owner` : le compte formateur ; sur « Mes documents », le formateur
 // lui-même. Rien n'est rendu ni demandé à qui n'a pas le droit de voir (K3). Les noms de fichiers sont du texte.
-const SupportsSection = ({ owner, className }) => {
+// `titleClassName` : habillage du titre (masqué visuellement dans un onglet de « Mes documents », G34).
+const SupportsSection = ({ owner, className, titleClassName = styles.title }) => {
   const { user } = useCurrentUser()
   const titleId = useId()
   const allowed = canManageSupports(user, owner)
@@ -80,7 +81,7 @@ const SupportsSection = ({ owner, className }) => {
 
   return (
     <section className={className} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.title}>Supports à envoyer</h2>
+      <h2 id={titleId} className={titleClassName}>Supports à envoyer</h2>
 
       <div className={documentStyles.notices}>
         <UploadNotices result={result} />

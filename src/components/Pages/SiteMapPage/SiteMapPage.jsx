@@ -20,11 +20,13 @@ const MANAGEMENT_PAGES = [
 
 // Catalogue des types de document : chargée de formation seulement.
 const SUPER_ADMIN_PAGES = [{ label: "Documents", to: "/admin/documents" }];
+// « Mes documents » du formateur (NOTES-08, K1).
+const ADMIN_PAGES = [{ label: "Mes documents", to: "/mes-documents" }];
 
 const SiteMapPage = () => {
   const { user } = useCurrentUser();
   const pages = MANAGEMENT_ROLES.includes(user?.role)
-    ? [...COMMON_PAGES, ...MANAGEMENT_PAGES, ...(user.role === ROLES.SUPER_ADMIN ? SUPER_ADMIN_PAGES : [])]
+    ? [...COMMON_PAGES, ...MANAGEMENT_PAGES, ...(user.role === ROLES.SUPER_ADMIN ? SUPER_ADMIN_PAGES : ADMIN_PAGES)]
     : COMMON_PAGES;
 
   return (

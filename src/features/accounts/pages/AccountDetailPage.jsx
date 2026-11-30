@@ -8,6 +8,7 @@ import { useCurrentUser } from '../../auth/hooks'
 import StagiaireDocumentsSection from '../../documents/components/StagiaireDocumentsSection'
 import StagiaireFormationsSection from '../../formations/components/StagiaireFormationsSection'
 import QualificationsSection from '../../qualifications/components/QualificationsSection'
+import SupportsSection from '../../supports/components/SupportsSection'
 import {
   ACCOUNT_KINDS,
   ACCOUNT_STATUS,
@@ -138,6 +139,7 @@ const AccountDetailPage = ({ kind }) => {
       </section>
 
       {kind === 'formateurs' && canManage && <QualificationsSection owner={account} className={styles.card} />}
+      {kind === 'formateurs' && canManage && <SupportsSection owner={account} className={styles.card} />}
 
       {kind === 'stagiaires' && (
         <>
