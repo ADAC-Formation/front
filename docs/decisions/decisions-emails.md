@@ -117,3 +117,13 @@ NOTES-40 (#112). Contexte : `points-pour-charlotte.md` Q17 et Q21, `procedures-a
 - **Pourquoi** : le lien d'un e-mail (M3) doit mener à la formation ou à la conversation, même quand on n'est pas connecté ;
   sinon on arrive sur l'accueil.
 - **Alternatives écartées** : garder l'arrivée sur l'accueil (le lien ne servirait qu'à ouvrir le portail).
+
+## M11 — Aucun e-mail à un compte suspendu
+- Date : 2026-11-30
+- **Décision** (Manon) : un compte suspendu (inactif après une activation) ne reçoit plus d'e-mail de notification ; la
+  notification reste enregistrée. Un compte jamais activé continue de les recevoir (M5). Même définition de « suspendu »
+  que les inscriptions et le message groupé du back.
+- **Pourquoi** : un stagiaire suspendu mais encore inscrit recevait les e-mails des documents déposés sur sa formation, sur
+  un portail où il ne peut plus se connecter (relevé à la relecture du back).
+- **Alternatives écartées** : garder l'envoi ; ne plus créer la notification du tout (elle ne gêne pas et redevient utile
+  si le compte est réactivé).
