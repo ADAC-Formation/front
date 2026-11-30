@@ -57,6 +57,7 @@ Préfixe **J**. Back existant : `POST /api/formations/{id}/inscriptions` (`{ sta
 - **Décision** (Manon) : ce change n'ajoute ni notification ni e-mail. La formation apparaît simplement dans « Mes formations » du stagiaire ; un stagiaire jamais activé reçoit de toute façon son e-mail d'activation.
 - **Pourquoi** : garder le change petit ; un nouveau type de notification touche le back et peut-être le schéma (D66, cas 3).
 - **Alternatives écartées (reportées, `future-implementation-ideas.md`)** : notification dans la cloche (`FORMATION_ENROLLED`) ; notification et e-mail.
+- **Modifié le 2026-11-30 (M5, `decisions-emails.md`)** : l'inscription crée une notification `FORMATION_ENROLLED` (cloche et e-mail). Rien ne change pour la désinscription.
 
 ## J10 — À la création, les formations partent avec le compte (`formationIds`), tout ou rien
 - Date : 2026-11-23
