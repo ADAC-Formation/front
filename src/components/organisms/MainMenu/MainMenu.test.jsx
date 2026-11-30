@@ -63,11 +63,12 @@ describe('MainMenu', () => {
     expect(within(profiles).getByRole('link', { name: 'Stagiaires' })).toHaveAttribute('href', '/admin/stagiaires')
   })
 
-  it('formateur : sous « Gestion », pas de Documents (catalogue réservé à la chargée de formation)', async () => {
+  // NOTES-08 (K1) : comme sa page Gestion, sa rubrique « Documents » mène à « Mes documents », jamais au catalogue.
+  it('formateur : sous « Gestion », Documents mène à « Mes documents » (le catalogue reste réservé à la chargée)', async () => {
     renderMenu('ADMIN')
     const submenu = submenuOf(await openMenu(), 'Gestion')
-    expect(topLevelNames(submenu)).toEqual(['Formations', 'Profils'])
-    expect(within(submenu).queryByRole('link', { name: 'Documents' })).not.toBeInTheDocument()
+    expect(topLevelNames(submenu)).toEqual(['Formations', 'Documents', 'Profils'])
+    expect(within(submenu).getByRole('link', { name: 'Documents' })).toHaveAttribute('href', '/mes-documents')
   })
 
   it('signale la page en cours (aria-current), et seulement elle', async () => {
