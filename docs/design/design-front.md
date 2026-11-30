@@ -222,6 +222,12 @@ séparés par un filet, pour rester à portée quand la liste défile.
 Deux volets sur grand écran (conversations à gauche, fil à droite) ; un seul volet à la fois sur petit écran
 (liste → fil).
 
+Pastilles de la liste (H25) : « Toutes » (`--color-blue`), « Non lues » (`--color-red`), « Archivées »
+(`--color-grey`) ; quand des archivées cachent des non lus, la pastille ajoute « · n non lu(s) » en gras dans la
+couleur du texte (l'information est en texte, pas seulement en couleur). En-tête du fil : nom de l'interlocuteur à
+gauche, bouton secondaire « Archiver » / « Désarchiver » à droite (contour `--border`, fond `--card`, icône 16 px,
+rayon 12 px), qui passe dessous si le nom est long ; il ne concurrence pas « Envoyer », seul bouton plein du volet.
+
 ---
 
 ## Responsive (D42)

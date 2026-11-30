@@ -16,6 +16,16 @@ Une entrée par changement, la plus récente en haut :
 
 ## Entrées
 
+### 2026-11-30 — Archiver une conversation, propre à chacun (NOTES-20, Q23 ; prêt à relire, pas poussé)
+
+- **Branche et commit** (clone `back-readonly`, depuis `origin/dev` `f63018f`) : `feature/conversation-archive`, `5deb222`. Pas poussé : à pousser et ouvrir en PR quand Manon le décide.
+- **Quoi et pourquoi** : l'ADAC veut archiver une conversation pour alléger la messagerie sans la perdre (NOTES-20, H25). Il n'existe pas d'entité conversation (une conversation = la paire appelant / interlocuteur) : nouvelle table `conversation_archives` (migration **V8**), une ligne par paire archivée, propre à celui qui archive. `PATCH /api/messages/conversations/{id}/archive` et `/unarchive` (`204`, idempotents, `404` si l'utilisateur est inconnu) ; `GET /api/messages` ajoute `archived` à chaque conversation. Décisions de Manon : un nouveau message ne désarchive pas, et archiver ne marque rien comme lu.
+- **Fichiers touchés** : `db/migration/V8__add_conversation_archives.sql` ; nouveaux `entity/ConversationArchive.java`, `repository/ConversationArchiveRepository.java` (`archive` en `INSERT … ON CONFLICT DO NOTHING`, sans doublon même en concurrence) ; `MessageController`, `MessageService(Impl)` (`archiveConversation`, `unarchiveConversation`, `archived` dans `getConversations`), `ConversationResponse` (`archived`) ; `docs/tech.md`, `DB_MODEL.mmd`, `DB_MODEL.md`, `AGENT_HANDOFF.md`. Tests : `ConversationArchiveRepositoryTest` (4), `MessageServiceImplTest` (+6), `MessageControllerTest` (+5), `FlywayMigrationTest` (attend V8).
+- **Tests** : RED puis GREEN ; `mvn clean test` sur PostgreSQL 16 jetable : 752 tests, 0 échec. L'échec « `FlywayMigrationTest` attend V7, `dev` a V8 » noté dans des entrées précédentes venait d'un `target/` périmé (V8 de la branche locale non poussée `feature/document-checklist`), pas de `origin/dev`. Vérifié sur le back local avec le front : archiver, filtre « Archivées », message reçu dans une conversation archivée (elle reste archivée, la pastille annonce le non lu), désarchiver.
+- **Contrat** : `tech.md` §7 et `ConversationResponse` mis à jour dans la même branche. Changement **additif** (deux endpoints, un champ). **Changement de schéma** (D66 cas 3), validé par Manon le 2026-11-30.
+- **À vérifier / risques** : (1) conflit avec la PR #34, qui touche aussi `ConversationResponse`, `getConversations` et `tech.md` §7 : petit, à résoudre par la branche fusionnée en second ; (2) la base locale de Manon portait un V8 de `feature/document-checklist` (colonne `documents.document_type_id`) : sa ligne d'historique Flyway a été supprimée le 2026-11-30 (accord de Manon), la colonne reste et ne gêne pas ; si cette branche est reprise, renuméroter sa migration ; (3) `404` sur un id inconnu dit à un utilisateur connecté si un id existe, comme `PATCH …/read` déjà en place.
+- **Lien avec** : Q23 de `points-pour-charlotte.md` ; H25 de `decisions-messagerie.md`.
+
 ### 2026-11-30 — Formations de l'interlocuteur dans la liste des conversations (NOTES-06, Q22 ; poussé, PR #34)
 
 - **Branche et commit** (clone `back-readonly`, depuis `origin/dev` `f63018f`) : `feature/conversation-formations`, `2d0bb67`. Poussé le 2026-11-30, PR #34 vers `dev` (sur demande de Manon).
