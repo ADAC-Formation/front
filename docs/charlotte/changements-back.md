@@ -16,9 +16,9 @@ Une entrée par changement, la plus récente en haut :
 
 ## Entrées
 
-### 2026-11-30 — Formations de l'interlocuteur dans la liste des conversations (NOTES-06, Q22 ; non poussé)
+### 2026-11-30 — Formations de l'interlocuteur dans la liste des conversations (NOTES-06, Q22 ; poussé, PR #34)
 
-- **Branche et commit** (clone `back-readonly`, depuis `origin/dev` `f63018f`) : `feature/conversation-formations`, `2d0bb67`. Pas poussé, pas de PR (sur demande de Manon).
+- **Branche et commit** (clone `back-readonly`, depuis `origin/dev` `f63018f`) : `feature/conversation-formations`, `2d0bb67`. Poussé le 2026-11-30, PR #34 vers `dev` (sur demande de Manon).
 - **Quoi et pourquoi** : la messagerie ne relie pas une conversation à une formation ; pour filtrer la liste par formation (NOTES-06, H24), `GET /api/messages` donne à chaque conversation `formations` : celles où un interlocuteur stagiaire est inscrit, ou celles qu'un interlocuteur formateur anime (aucune pour une chargée), **limitées à ce que l'appelant voit** : toutes pour SUPER_ADMIN, celles qu'il anime pour ADMIN, celles où il est inscrit pour STAGIAIRE. Triées par intitulé. Deux requêtes groupées pour toute la liste (plus une pour un appelant stagiaire), aucune par conversation.
 - **Fichiers touchés** : nouveau `dto/response/ConversationFormationResponse.java` (`id`, `intitule`, `status`, `dateDebut`, `dateFin`) ; `ConversationResponse.java` (champ `formations`, `[]` par défaut) ; `InscriptionRepository.findAllWithFormationByStagiaireIdIn` (JPQL, `join fetch` de la formation) ; `FormationRepository.findAllByFormateur_IdIn` ; `MessageServiceImpl.getConversations` ; description Swagger de `GET /api/messages`. Tests : 4 dans `MessageServiceImplTest`, 1 dans `InscriptionRepositoryTest`, 1 dans `FormationRepositoryTest`, 1 dans `MessageControllerTest`.
 - **Tests** : service RED (compilation) puis GREEN ; suite complète sur PostgreSQL 16 jetable : 754 tests, 1 échec déjà présent sur `origin/dev` (`FlywayMigrationTest` attend V7, `dev` a V8). Vérifié sur le back local reconstruit depuis la branche : chargée, `formateur.dev` (ne voit pas « Communication bienveillante » de Hugo chez un stagiaire commun) et chargée sans formation.
