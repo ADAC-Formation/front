@@ -22,13 +22,15 @@ import { mockConversations } from '../../../test/messages'
 // Le formateur lit ses stagiaires pour savoir s'il peut leur écrire (bouton « Envoyer un message »).
 // Section « Documents » du stagiaire : la chargée de formation lit `GET /users/{id}/inscriptions` (`enrolments`,
 // Q16) ; le formateur parcourt les formations (`formations`) et leurs inscrits.
+// Fiche d'un formateur vue par la chargée : « Parcours et qualifications » lit `GET /documents?userId=` (`qualifications`, NOTES-07).
 function renderDetail(
   kind,
   id,
   role,
-  { state, formations = [], enrolments = [], enrolmentsError, scopedStagiaires = STAGIAIRES } = {},
+  { state, formations = [], enrolments = [], enrolmentsError, scopedStagiaires = STAGIAIRES, qualifications = [] } = {},
 ) {
   mockSession(role)
+  if (kind === 'formateurs' && role === 'SUPER_ADMIN') mockDocumentApi(qualifications)
   if (kind === 'stagiaires') {
     mockFormationList(formations)
     if (role === 'SUPER_ADMIN') mockUserInscriptions(id, enrolments, { errorStatus: enrolmentsError })
@@ -490,6 +492,54 @@ describe('AccountDetailPage', () => {
       const section = await formationsSection()
       expect(await within(section).findByRole('link', { name: 'Premiers secours PSC1' })).toBeInTheDocument()
       expect(within(section).queryByRole('button', { name: /Désinscrire|Inscrire/ })).not.toBeInTheDocument()
+    })
+  })
+  describe('« Parcours et qualifications » d’un formateur (NOTES-07)', () => {
+    const cv = {
+      id: 701,
+      fileName: 'CV Anne.pdf',
+      fileSize: 2048,
+      mimeType: 'application/pdf',
+      uploadedBy: { id: 10, prenom: 'Anne', nom: 'Martin' },
+      formationId: null,
+      inscriptionId: null,
+      userId: 10,
+      createdAt: '2026-11-30T09:00:00Z',
+    }
+    const zone = (section) => within(section).queryByRole('group', { name: 'Zone de dépôt de documents' })
+
+    it('la chargée de formation voit les fichiers et peut déposer', async () => {
+      mockAccount(FORMATEURS[0])
+      renderDetail('formateurs', 10, 'SUPER_ADMIN', { qualifications: [cv] })
+      const section = await screen.findByRole('region', { name: 'Parcours et qualifications' })
+      expect(await within(section).findByText('CV Anne.pdf')).toBeInTheDocument()
+      expect(zone(section)).toBeInTheDocument()
+    })
+
+    it('formateur suspendu : fichiers listés, sans zone de dépôt', async () => {
+      mockAccount(FORMATEURS[1])
+      renderDetail('formateurs', 11, 'SUPER_ADMIN', { qualifications: [{ ...cv, userId: 11 }] })
+      const section = await screen.findByRole('region', { name: 'Parcours et qualifications' })
+      expect(await within(section).findByText('CV Anne.pdf')).toBeInTheDocument()
+      expect(zone(section)).not.toBeInTheDocument()
+    })
+
+    it('un formateur sur la fiche d’un autre : ni section ni requête', async () => {
+      const { calls } = mockDocumentApi([cv])
+      mockAccount(FORMATEURS[0])
+      renderDetail('formateurs', 10, 'ADMIN')
+      await screen.findByRole('heading', { level: 1, name: 'Anne Martin' })
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      expect(screen.queryByRole('region', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
+      expect(calls.list).toBe(0)
+    })
+
+    it('pas de section sur la fiche d’un stagiaire', async () => {
+      mockAccount(STAGIAIRES[0])
+      mockDocumentApi([])
+      renderDetail('stagiaires', 20, 'SUPER_ADMIN')
+      await screen.findByRole('heading', { level: 1, name: 'Léa Petit' })
+      expect(screen.queryByRole('region', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
     })
   })
 })

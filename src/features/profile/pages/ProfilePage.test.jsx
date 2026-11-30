@@ -55,6 +55,26 @@ describe('ProfilePage', () => {
     renderProfile('SUPER_ADMIN')
     expect(await screen.findByRole('heading', { level: 1, name: 'Mon profil' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Mes documents' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
+  })
+
+  it('formateur : « Parcours et qualifications » liste ses fichiers et propose le dépôt (NOTES-07)', async () => {
+    mockFormationList([])
+    const cv = { ...myDocument, id: 701, fileName: 'CV Formateur.pdf', uploadedBy: USERS.ADMIN, inscriptionId: null, userId: USERS.ADMIN.id }
+    const { calls } = mockDocumentApi([cv], { uploader: USERS.ADMIN })
+    renderProfile('ADMIN')
+    const section = await screen.findByRole('region', { name: 'Parcours et qualifications' })
+    expect(await within(section).findByText('CV Formateur.pdf')).toBeInTheDocument()
+    expect(within(section).getByRole('group', { name: 'Zone de dépôt de documents' })).toBeInTheDocument()
+    expect(calls.listUrls.some((url) => url.includes(`userId=${USERS.ADMIN.id}`))).toBe(true)
+  })
+
+  it('stagiaire : pas de « Parcours et qualifications »', async () => {
+    mockFormationList(mine)
+    mockDocumentApi([myDocument], { uploader: USERS.STAGIAIRE })
+    renderProfile('STAGIAIRE')
+    await screen.findByText('Justificatif.pdf')
+    expect(screen.queryByRole('heading', { name: 'Parcours et qualifications' })).not.toBeInTheDocument()
   })
 
   it.each(['STAGIAIRE', 'ADMIN', 'SUPER_ADMIN'])('%s : informations et mot de passe', async (role) => {

@@ -7,6 +7,7 @@ import { ROLES, roleLabels } from '../../../utils/roles'
 import { useCurrentUser } from '../../auth/hooks'
 import StagiaireDocumentsSection from '../../documents/components/StagiaireDocumentsSection'
 import StagiaireFormationsSection from '../../formations/components/StagiaireFormationsSection'
+import QualificationsSection from '../../qualifications/components/QualificationsSection'
 import {
   ACCOUNT_KINDS,
   ACCOUNT_STATUS,
@@ -25,7 +26,8 @@ import styles from './AccountPages.module.css'
 import { PageShell } from '../../../templates/PageShell/PageShell'
 
 // Détail d'un compte. La chargée de formation peut le modifier, le suspendre ou le réactiver ;
-// le formateur le consulte seulement (D54). Tout le contenu est rendu en texte.
+// le formateur le consulte seulement (D54). Tout le contenu est rendu en texte. La fiche d'un formateur montre son
+// « Parcours et qualifications » à la chargée de formation seulement (NOTES-07, V4, V10).
 const AccountDetailPage = ({ kind }) => {
   const config = ACCOUNT_KINDS[kind]
   const { id } = useParams()
@@ -134,6 +136,8 @@ const AccountDetailPage = ({ kind }) => {
           </div>
         )}
       </section>
+
+      {kind === 'formateurs' && canManage && <QualificationsSection owner={account} className={styles.card} />}
 
       {kind === 'stagiaires' && (
         <>
