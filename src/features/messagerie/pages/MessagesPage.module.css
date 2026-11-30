@@ -287,6 +287,60 @@
   gap: 0.75rem;
 }
 
+/* Nom de l'interlocuteur et « Archiver » sur une ligne ; le bouton passe dessous si le nom est long (NOTES-20). */
+.threadHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Action secondaire : contour seulement, pour ne pas concurrencer « Envoyer ». */
+.archiveButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  padding: 0.45rem 0.85rem;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background-color: var(--card);
+  color: var(--foreground);
+
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.archiveButton:hover:not(:disabled) {
+  border-color: var(--color-grey);
+}
+
+.archiveButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.archiveButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.archiveError {
+  flex-basis: 100%;
+}
+
+/* Non lus cachés dans « Archivées » : en texte, pas seulement par la couleur. */
+.pillHint {
+  color: var(--foreground);
+  font-weight: 700;
+}
+
 .threadTitle {
   margin: 0;
 

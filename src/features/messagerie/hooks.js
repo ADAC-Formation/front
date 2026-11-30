@@ -6,6 +6,7 @@ import {
   previewGroupRecipients,
   sendGroupMessage,
   sendMessage,
+  setConversationArchived,
 } from './api'
 import { isFilterComplete, toPreviewParams } from './groupFilters'
 import { totalUnread } from './unread'
@@ -89,6 +90,16 @@ export function useMarkThreadRead() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ conversationId }) => markConversationRead(conversationId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
+  })
+}
+
+// `mutate({ conversationId, archived })` : range la conversation dans « Archivées » ou l'en sort (NOTES-20, H25).
+// La liste est attendue avant la fin de la mutation : le bouton change de libellé une fois le drapeau relu.
+export function useSetConversationArchived() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ conversationId, archived }) => setConversationArchived(conversationId, archived),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY }),
   })
 }

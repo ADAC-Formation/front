@@ -37,6 +37,14 @@ function ConversationRow({ conversation, isActive, currentUserId }) {
   )
 }
 
+// Liste vide par la seule pastille choisie (ni recherche, ni rôle, ni formation) : le dire simplement. Avec « Toutes »,
+// la liste n'est vide que si chaque conversation est archivée (NOTES-20).
+const EMPTY_STATUS = {
+  all: 'Toutes vos conversations sont archivées.',
+  unread: 'Aucune conversation non lue',
+  archived: 'Aucune conversation archivée',
+}
+
 // Liste des conversations (plus récente d'abord, ordre du back). Le contenu est rendu en texte.
 // `activeUserId` : conversation ouverte ; `filters` : { status, role, search } (voir conversationFilters.js).
 const ConversationList = ({ activeUserId, filters = {} }) => {
@@ -62,9 +70,9 @@ const ConversationList = ({ activeUserId, filters = {} }) => {
 
   const shown = filterConversations(conversations, filters)
   if (shown.length === 0) {
-    const onlyUnread = filters.status === 'unread' && !hasActiveFilters({ ...filters, status: 'all' })
-    return onlyUnread ? (
-      <p className={styles.empty}>Aucune conversation non lue</p>
+    const emptyStatus = !hasActiveFilters({ ...filters, status: 'all' }) && EMPTY_STATUS[filters.status ?? 'all']
+    return emptyStatus ? (
+      <p className={styles.empty}>{emptyStatus}</p>
     ) : (
       <p role="status" className={styles.empty}>
         Aucune conversation trouvée. Essayez un autre terme ou un autre filtre.

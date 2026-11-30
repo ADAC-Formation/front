@@ -158,3 +158,24 @@ export function mockMarkRead({ errorStatus, failOnce = false } = {}) {
   )
   return calls
 }
+
+// PATCH /messages/conversations/{conversationId}/archive et /unarchive (NOTES-20) : 204. `calls.actions` garde
+// `{ action, conversationId }` dans l'ordre. Passer à `conversations` le même tableau que `mockConversations` : le
+// drapeau `archived` y est basculé, et la liste rechargée le reflète. `errorStatus` : répond cette erreur.
+export function mockConversationArchive(conversations = [], { errorStatus } = {}) {
+  const calls = { count: 0, actions: [] }
+  const handle = (action) => ({ params }) => {
+    calls.count += 1
+    const conversationId = Number(params.conversationId)
+    calls.actions.push({ action, conversationId })
+    if (errorStatus) return apiError(errorStatus, 'Erreur serveur')
+    const conversation = conversations.find((c) => c.conversationId === conversationId)
+    if (conversation) conversation.archived = action === 'archive'
+    return new HttpResponse(null, { status: 204 })
+  }
+  server.use(
+    http.patch(`${API_URL}/messages/conversations/:conversationId/archive`, handle('archive')),
+    http.patch(`${API_URL}/messages/conversations/:conversationId/unarchive`, handle('unarchive')),
+  )
+  return calls
+}

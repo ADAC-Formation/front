@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Archive, ArchiveRestore, Search } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import Alert from '../../../components/atoms/Alert/Alert'
 import BackButton from '../../../components/molecules/BackButton/BackButton'
@@ -10,8 +10,8 @@ import ConversationList from '../components/ConversationList'
 import MessageComposer from '../components/MessageComposer'
 import NewConversation from '../components/NewConversation'
 import Thread from '../components/Thread'
-import { formationOptions } from '../conversationFilters'
-import { useConversations, useThread } from '../hooks'
+import { archivedUnreadCount, formationOptions } from '../conversationFilters'
+import { useConversations, useSetConversationArchived, useThread } from '../hooks'
 import { displayName } from '../messageLabels'
 import { canWriteTo } from '../recipients'
 import { useRecipients } from '../useRecipients'
@@ -28,11 +28,54 @@ function participantName(userId, { conversations, messages, recipients, me }) {
   return person ? displayName(person) : 'Conversation'
 }
 
+const ARCHIVE_LABELS = {
+  archive: { action: 'Archiver', done: 'Conversation archivée', failed: "Impossible d'archiver la conversation." },
+  unarchive: {
+    action: 'Désarchiver',
+    done: 'Conversation remise dans la liste',
+    failed: 'Impossible de désarchiver la conversation.',
+  },
+}
+
+const archiveLabels = (archived) => ARCHIVE_LABELS[archived ? 'archive' : 'unarchive']
+
+// « Archiver » / « Désarchiver » dans l'en-tête du fil (NOTES-20, H25) : propre à l'utilisateur, l'interlocuteur
+// n'en sait rien. Seulement pour une conversation de la liste (rien à ranger avant le premier message).
+const ArchiveControl = ({ conversation }) => {
+  const { mutate, isPending, isSuccess, isError, variables } = useSetConversationArchived()
+  const wantsArchived = !conversation.archived
+  const Icon = wantsArchived ? Archive : ArchiveRestore
+  const result = variables ? archiveLabels(variables.archived) : null
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.archiveButton}
+        disabled={isPending}
+        onClick={() => mutate({ conversationId: conversation.conversationId, archived: wantsArchived })}
+      >
+        <Icon size={16} aria-hidden="true" />
+        {archiveLabels(wantsArchived).action}
+      </button>
+      <p role="status" className={styles.srOnly}>
+        {isSuccess ? result.done : ''}
+      </p>
+      {isError && (
+        <div className={styles.archiveError}>
+          <Alert>{result.failed}</Alert>
+        </div>
+      )}
+    </>
+  )
+}
+
 // Volet de droite pour `/messages/:userId` (décisions H1, H8). L'appelant fournit `key={userId}`.
 const ThreadPane = ({ userId }) => {
   const { user } = useCurrentUser()
   const thread = useThread(userId)
   const { data: conversations } = useConversations()
+  const conversation = conversations?.find((c) => String(c.conversationId) === String(userId))
   const { recipients, isLoading: isCheckingRights, isError: rightsFailed, refetch } = useRecipients()
 
   const messages = thread.data
@@ -76,9 +119,12 @@ const ThreadPane = ({ userId }) => {
       <div className={styles.backSlot}>
         <BackButton to="/messages">Retour aux conversations</BackButton>
       </div>
-      <h2 className={styles.threadTitle}>
-        {participantName(userId, { conversations, messages, recipients, me: user })}
-      </h2>
+      <div className={styles.threadHeader}>
+        <h2 className={styles.threadTitle}>
+          {participantName(userId, { conversations, messages, recipients, me: user })}
+        </h2>
+        {conversation && <ArchiveControl conversation={conversation} />}
+      </div>
       <Thread userId={userId} />
       {footer}
     </div>
@@ -89,7 +135,10 @@ const ThreadPane = ({ userId }) => {
 const FILTERS = [
   { value: 'all', label: 'Toutes', color: 'var(--color-blue)' },
   { value: 'unread', label: 'Non lues', color: 'var(--color-red)' },
+  { value: 'archived', label: 'Archivées', color: 'var(--color-grey)' },
 ]
+
+const unreadHint = (count) => `· ${count} ${count === 1 ? 'non lu' : 'non lus'}`
 
 const ROLE_OPTIONS = [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.STAGIAIRE]
 
@@ -138,6 +187,9 @@ const MessagesPage = () => {
   const [formation, setFormation] = useState('all')
   const [search, setSearch] = useState('')
   const [creating, setCreating] = useState(false)
+  // Non lus rangés dans « Archivées » : la pastille les annonce, « Non lues » ne les montrant pas (H25).
+  const { data: conversations } = useConversations()
+  const archivedUnread = archivedUnreadCount(conversations)
 
   return (
     <PageShell className={styles.page}>
@@ -208,6 +260,12 @@ const MessagesPage = () => {
             />
             <span className={styles.pillDot} aria-hidden="true" />
             {label}
+            {value === 'archived' && archivedUnread > 0 && (
+              <>
+                {' '}
+                <span className={styles.pillHint}>{unreadHint(archivedUnread)}</span>
+              </>
+            )}
           </label>
         ))}
       </fieldset>

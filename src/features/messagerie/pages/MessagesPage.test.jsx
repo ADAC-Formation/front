@@ -14,6 +14,7 @@ import {
   FORMATEUR_ANNE,
   STAGIAIRE_LEA,
   makeMessage,
+  mockConversationArchive,
   mockConversations,
   mockMarkRead,
   mockSendMessage,
@@ -503,6 +504,133 @@ describe('MessagesPage — filtre par formation', () => {
     mockConversations(CONVERSATIONS_WITH_FORMATIONS)
     const { container } = renderPage('/messages')
     await formationSelect()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+// NOTES-20 : archiver une conversation (propre à chacun, H25).
+describe('MessagesPage — conversations archivées', () => {
+  // Copies : le mock d'archivage bascule `archived` en place.
+  const conversationsWith = (archivedIds = []) =>
+    CONVERSATIONS.map((c) => ({ ...c, archived: archivedIds.includes(c.conversationId) }))
+
+  beforeEach(() => {
+    mockSession('STAGIAIRE')
+    withAnneAsFormateur()
+  })
+
+  it('propose une troisième pastille « Archivées »', async () => {
+    mockConversations(conversationsWith())
+    renderPage('/messages')
+    const filters = screen.getByRole('group', { name: 'Conversations affichées' })
+    expect(within(filters).getAllByRole('radio').map((r) => r.closest('label').textContent)).toEqual([
+      'Toutes',
+      'Non lues',
+      'Archivées',
+    ])
+    await screen.findByText('Anne Martin')
+  })
+
+  it('« Toutes » cache les archivées, « Archivées » ne montre qu’elles', async () => {
+    mockConversations(conversationsWith([1]))
+    renderPage('/messages')
+    expect(await screen.findByText('Anne Martin')).toBeInTheDocument()
+    expect(screen.queryByText('Chargée Dev')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: /^Archivées/ }))
+    expect(await screen.findByText('Chargée Dev')).toBeInTheDocument()
+    expect(screen.queryByText('Anne Martin')).not.toBeInTheDocument()
+  })
+
+  it('la pastille « Archivées » annonce les messages non lus qu’elle cache', async () => {
+    mockConversations(conversationsWith([10]))
+    renderPage('/messages')
+    expect(await screen.findByRole('radio', { name: 'Archivées · 2 non lus' })).toBeInTheDocument()
+  })
+
+  it('sans archivée non lue, la pastille ne dit que « Archivées »', async () => {
+    mockConversations(conversationsWith([1]))
+    renderPage('/messages')
+    await screen.findByText('Anne Martin')
+    expect(screen.getByRole('radio', { name: 'Archivées' })).toBeInTheDocument()
+  })
+
+  it('aucune archivée : « Aucune conversation archivée »', async () => {
+    mockConversations(conversationsWith())
+    renderPage('/messages')
+    await screen.findByText('Anne Martin')
+    await userEvent.click(screen.getByRole('radio', { name: 'Archivées' }))
+    expect(await screen.findByText('Aucune conversation archivée')).toBeInTheDocument()
+  })
+
+  it('toutes archivées : « Toutes » le dit au lieu de proposer un autre terme', async () => {
+    mockConversations(conversationsWith([10, 1]))
+    renderPage('/messages')
+    expect(await screen.findByText('Toutes vos conversations sont archivées.')).toBeInTheDocument()
+  })
+
+  it('« Archiver » dans l’en-tête du fil archive la conversation et propose ensuite « Désarchiver »', async () => {
+    const conversations = conversationsWith()
+    mockConversations(conversations)
+    mockThread(10)
+    mockMarkRead()
+    const calls = mockConversationArchive(conversations)
+    renderPage('/messages/10')
+    await screen.findByRole('heading', { level: 2, name: 'Anne Martin' })
+    await userEvent.click(await threadPane().findByRole('button', { name: 'Archiver' }))
+    expect(await threadPane().findByRole('button', { name: 'Désarchiver' })).toBeInTheDocument()
+    expect(calls.actions).toEqual([{ action: 'archive', conversationId: 10 }])
+    expect(threadPane().getByText('Conversation archivée').closest('[role="status"]')).not.toBeNull()
+  })
+
+  it('« Désarchiver » remet une conversation archivée dans la liste', async () => {
+    const conversations = conversationsWith([10])
+    mockConversations(conversations)
+    mockThread(10)
+    mockMarkRead()
+    const calls = mockConversationArchive(conversations)
+    renderPage('/messages/10')
+    await userEvent.click(await threadPane().findByRole('button', { name: 'Désarchiver' }))
+    expect(await threadPane().findByRole('button', { name: 'Archiver' })).toBeInTheDocument()
+    expect(calls.actions).toEqual([{ action: 'unarchive', conversationId: 10 }])
+    expect(await screen.findByRole('link', { name: /Anne Martin/ })).toBeInTheDocument()
+  })
+
+  it('signale l’échec de l’archivage sans changer le bouton', async () => {
+    mockConversations(conversationsWith())
+    mockThread(10)
+    mockMarkRead()
+    mockConversationArchive([], { errorStatus: 500 })
+    renderPage('/messages/10')
+    await userEvent.click(await threadPane().findByRole('button', { name: 'Archiver' }))
+    expect(await threadPane().findByText("Impossible d'archiver la conversation.")).toBeInTheDocument()
+    expect(threadPane().getByRole('button', { name: 'Archiver' })).toBeEnabled()
+  })
+
+  it('signale l’échec du désarchivage', async () => {
+    mockConversations(conversationsWith([10]))
+    mockThread(10)
+    mockMarkRead()
+    mockConversationArchive([], { errorStatus: 500 })
+    renderPage('/messages/10')
+    await userEvent.click(await threadPane().findByRole('button', { name: 'Désarchiver' }))
+    expect(await threadPane().findByText('Impossible de désarchiver la conversation.')).toBeInTheDocument()
+  })
+
+  it('aucun bouton tant que la conversation n’existe pas encore (premier message à écrire)', async () => {
+    mockConversations([])
+    mockThread(10, [])
+    renderPage('/messages/10')
+    expect(await screen.findByLabelText('Message')).toBeInTheDocument()
+    expect(threadPane().queryByRole('button', { name: /archiver/i })).not.toBeInTheDocument()
+  })
+
+  it('n’a aucune violation d’accessibilité avec la pastille et le bouton', async () => {
+    mockConversations(conversationsWith([10]))
+    mockThread(10)
+    mockMarkRead()
+    const { container } = renderPage('/messages/10')
+    await threadPane().findByRole('button', { name: 'Désarchiver' })
+    await screen.findByLabelText('Message')
     expect(await axe(container)).toHaveNoViolations()
   })
 })

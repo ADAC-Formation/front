@@ -51,3 +51,9 @@ export async function listRecipients() {
 export async function markConversationRead(conversationId) {
   await apiClient.patch(`/messages/conversations/${conversationId}/read`)
 }
+
+// Archive ou désarchive la conversation pour l'appelant seulement (NOTES-20, tech.md § 7) : 204, idempotent, 404 si
+// l'interlocuteur est inconnu. Un nouveau message ne la désarchive pas, et rien n'est marqué comme lu.
+export async function setConversationArchived(conversationId, archived) {
+  await apiClient.patch(`/messages/conversations/${conversationId}/${archived ? 'archive' : 'unarchive'}`)
+}

@@ -1,6 +1,6 @@
 import { USERS } from '../../test/session'
 import { FORMATEUR_ANNE, STAGIAIRE_LEA } from '../../test/messages'
-import { filterConversations, formationOptions, hasActiveFilters } from './conversationFilters'
+import { archivedUnreadCount, filterConversations, formationOptions, hasActiveFilters } from './conversationFilters'
 
 const conversation = (participant, unreadCount = 0) => ({
   conversationId: participant.id,
@@ -116,5 +116,46 @@ describe('formationOptions', () => {
   it('ne propose rien sans formations (back plus ancien, ou aucune conversation)', () => {
     expect(formationOptions(all)).toEqual({ current: [], archived: [] })
     expect(formationOptions(undefined)).toEqual({ current: [], archived: [] })
+  })
+})
+
+// NOTES-20 : conversations archivées par l'utilisateur (`archived` du back, propre à chacun).
+describe('filterConversations — archivées', () => {
+  const archivedLea = { ...lea, archived: true }
+  const archivedChargee = { ...chargee, archived: true }
+  const list = [anne, archivedLea, archivedChargee]
+
+  it('« Toutes » et « Non lues » écartent les conversations archivées', () => {
+    expect(ids(filterConversations(list, { status: 'all' }))).toEqual([10])
+    expect(ids(filterConversations(list, { status: 'unread' }))).toEqual([10])
+  })
+
+  it('« archived » ne garde que les archivées, non lues ou pas', () => {
+    expect(ids(filterConversations(list, { status: 'archived' }))).toEqual([20, 1])
+  })
+
+  it('« archived » se combine avec le rôle et la recherche', () => {
+    expect(ids(filterConversations(list, { status: 'archived', role: 'STAGIAIRE' }))).toEqual([20])
+    expect(ids(filterConversations(list, { status: 'archived', search: 'chargee' }))).toEqual([1])
+  })
+
+  it('une conversation sans champ `archived` (back sans NOTES-20) n’est pas archivée', () => {
+    expect(ids(filterConversations(all, { status: 'archived' }))).toEqual([])
+    expect(ids(filterConversations(all, { status: 'all' }))).toEqual([10, 20, 1])
+  })
+
+  it('« archived » est un filtre actif', () => {
+    expect(hasActiveFilters({ status: 'archived' })).toBe(true)
+  })
+})
+
+describe('archivedUnreadCount', () => {
+  it('compte les messages non lus des seules conversations archivées', () => {
+    expect(archivedUnreadCount([anne, { ...chargee, archived: true }, { ...lea, archived: true }])).toBe(1)
+  })
+
+  it('vaut zéro sans archivée non lue, ou sans liste', () => {
+    expect(archivedUnreadCount([anne, { ...lea, archived: true }])).toBe(0)
+    expect(archivedUnreadCount(undefined)).toBe(0)
   })
 })
