@@ -1,6 +1,6 @@
 # Décisions — CV des formateurs (NOTES-07, indicateur Qualiopi 21)
 
-Statut : **implémenté le 2026-11-30** (change OpenSpec `2026-11-30-formateur-qualifications`) — front sur `feature/formateur-qualifications`, back sur `feature/formateur-qualifications` du clone (non poussés). Seule la durée de conservation (V7) attend l'ADAC. Décisions numérotées **V** (C**V**) : C est pris par les catégories.
+Statut : **implémenté le 2026-11-30** (change OpenSpec `2026-11-30-formateur-qualifications`) — front mergé dans `dev` et poussé ; back : PR #37 vers `dev`, à relire et merger par Charlotte. Seule la durée de conservation (V7) attend l'ADAC. Décisions numérotées **V** (C**V**) : C est pris par les catégories.
 Sources : `docs/adac/notes-adac.md` §2 point 7, `docs/adac/qualiopi-criteres.md` (ind. 21), `docs/adac/questions-pour-adac.md` B2 (document B13 « Équipe de formatrices », sans réponse de l'ADAC).
 Constat de départ : dans le back, un document est rattaché à une formation ou à une inscription, jamais à une personne (`tech.md` §6). Tout modèle de CV demande donc un changement du back, dont un changement de schéma : cas « mis de côté » n° 3 de D66, à valider avec Manon (et Charlotte) avant tout code.
 
