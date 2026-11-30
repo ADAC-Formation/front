@@ -28,6 +28,8 @@ NOTES-40 (#112). Contexte : `points-pour-charlotte.md` Q17 et Q21, `procedures-a
   champ sur `POST /messages/send` ou endpoint `POST /formations/{id}/relance-documents`, changement de contrat) ; e-mails
   réservés aux stagiaires.
 - **Limite connue** : une conversation active envoie un e-mail par message (voir la suite des décisions).
+- **Exception ponctuelle (2026-11-30, V9 de `decisions-cv-formateurs.md`)** : la notification d'un dépôt dans les
+  qualifications d'un formateur reste dans la cloche, sans e-mail. Seul ce type est concerné ; la règle vaut pour tous les autres.
 
 ## M3 — Contenu de l'e-mail : le texte de la cloche et un lien vers le portail
 - Date : 2026-11-30
