@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import {
   activate,
   fetchCurrentUser,
@@ -9,6 +9,7 @@ import {
   resendActivation,
   resetPassword,
 } from './api'
+import { safeRedirectPath } from './redirect'
 
 // La session est une requête TanStack Query, pas un état parallèle : une seule source de vérité.
 export const CURRENT_USER_KEY = ['auth', 'me']
@@ -39,14 +40,16 @@ export function endSession(queryClient) {
   queryClient.setQueryData(CURRENT_USER_KEY, null)
 }
 
+// Après la connexion : la page demandée avant (M10, transmise par RequireAuth), sinon l'accueil.
 export function useLogin() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const location = useLocation()
   return useMutation({
     mutationFn: login,
     onSuccess: (user) => {
       queryClient.setQueryData(CURRENT_USER_KEY, user)
-      navigate('/', { replace: true })
+      navigate(safeRedirectPath(location.state?.from), { replace: true })
     },
   })
 }

@@ -34,7 +34,7 @@ Voir `CLAUDE.md` § « Known state / traps » et `plan-de-proyecto.md` § 10.
 
 ### TICKET-016 — Connexion
 - Champs « Adresse e-mail » et « Mot de passe » (le plan disait « identifiant » : `tech.md` l'emporte, D40). Bouton de la coque conservé : « SE CONNECTER » (US-001 AC-01 parle de « Commencer la session », écart consigné).
-- 200 → cookie `jwt` posé par le back, redirection vers `/`, rôle lu via `GET /auth/me`.
+- 200 → cookie `jwt` posé par le back, redirection vers `/` ou, si `RequireAuth` y a envoyé le visiteur, vers la page qu'il demandait (chemin interne seulement, M10 de `decisions-emails.md`), rôle lu via `GET /auth/me`.
 - 401 « Identifiants invalides » ; 403 « Compte non activé… » (+ lien vers l'activation) ; 429 « Trop de tentatives… » ; réseau → message en ligne annoncé, e-mail conservé.
 - Lien « Mot de passe oublié / Activer mon compte » et texte « Pas de compte ? Contactez votre administrateur ».
 - Déconnexion via `POST /auth/logout` (204 ou 401 → session vidée) ; 401 sur une requête de données → `/login` avec « session expirée ».

@@ -13,6 +13,7 @@ function renderLogin(route = '/login') {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/" element={<p>tableau de bord</p>} />
+      <Route path="/formations/12" element={<p>formation 12</p>} />
       <Route path="/activation" element={<p>page d'activation</p>} />
       <Route path="/mot-de-passe-oublie" element={<p>page mot de passe oublié</p>} />
     </Routes>,
@@ -67,6 +68,21 @@ describe('LoginPage', () => {
     await fillAndSubmit()
     expect(await screen.findByText('tableau de bord')).toBeInTheDocument()
     expect(calls.body).toEqual({ email: 'chargee@adac.test', password: 'Motdepasse1' })
+  })
+
+  // M10 (decisions-emails.md) : arrivé par le lien d'un e-mail, on retrouve la page demandée.
+  it('succès : retourne à la page demandée avant la connexion', async () => {
+    mockLogin(200, USERS.STAGIAIRE)
+    renderLogin({ pathname: '/login', state: { from: '/formations/12' } })
+    await fillAndSubmit()
+    expect(await screen.findByText('formation 12')).toBeInTheDocument()
+  })
+
+  it('succès : ignore une page demandée hors du portail', async () => {
+    mockLogin(200, USERS.STAGIAIRE)
+    renderLogin({ pathname: '/login', state: { from: 'https://evil.example' } })
+    await fillAndSubmit()
+    expect(await screen.findByText('tableau de bord')).toBeInTheDocument()
   })
 
   it('401 : affiche « Identifiants invalides », reste sur /login et garde l\'e-mail', async () => {

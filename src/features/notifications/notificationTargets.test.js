@@ -20,7 +20,8 @@ describe('describeNotification', () => {
   })
 
   it('traite une notification de document comme une formation, quel que soit le `type`', () => {
-    for (const type of ['DOCUMENT_UPLOADED', 'FORMATION_UPDATED', 'UN_TYPE_FUTUR']) {
+    // FORMATION_ENROLLED : inscription à une formation (M5, decisions-emails.md).
+    for (const type of ['DOCUMENT_UPLOADED', 'FORMATION_UPDATED', 'FORMATION_ENROLLED', 'UN_TYPE_FUTUR']) {
       expect(describeNotification({ ...base, type, entityType: 'FORMATION', entityId: 3 }).path).toBe('/formations/3')
     }
   })

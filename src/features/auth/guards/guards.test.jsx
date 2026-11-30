@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { axe } from 'jest-axe'
 import { renderWithProviders } from '../../../test/render'
 import { server } from '../../../test/msw/server'
@@ -31,6 +31,25 @@ function renderRoutes(route) {
   )
 }
 
+function FromProbe() {
+  const { state } = useLocation()
+  return <p>depuis : {state?.from ?? 'rien'}</p>
+}
+
+describe('PublicOnly', () => {
+  it('renvoie un utilisateur connecté vers la page qu’il demandait', async () => {
+    mockSession('STAGIAIRE')
+    renderRoutes({ pathname: '/login', state: { from: '/formations' } })
+    expect(await screen.findByText('liste des formations')).toBeInTheDocument()
+  })
+
+  it('ignore une page demandée hors du portail', async () => {
+    mockSession('STAGIAIRE')
+    renderRoutes({ pathname: '/login', state: { from: '//evil.example' } })
+    expect(await screen.findByText('tableau de bord')).toBeInTheDocument()
+  })
+})
+
 describe('RequireAuth', () => {
   it('affiche un état de chargement annoncé, sans contenu protégé ni redirection', () => {
     mockSession('STAGIAIRE')
@@ -44,6 +63,21 @@ describe('RequireAuth', () => {
     mockNoSession()
     renderRoutes('/formations')
     expect(await screen.findByText('page de connexion')).toBeInTheDocument()
+  })
+
+  // M10 (decisions-emails.md) : le lien d'un e-mail doit mener à sa page, même sans session.
+  it('transmet à /login la page demandée, avec ses paramètres', async () => {
+    mockNoSession()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<FromProbe />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/formations/:id" element={<p>détail</p>} />
+        </Route>
+      </Routes>,
+      { route: '/formations/12?tab=documents', withSession: true },
+    )
+    expect(await screen.findByText('depuis : /formations/12?tab=documents')).toBeInTheDocument()
   })
 
   it('laisse passer un utilisateur connecté', async () => {

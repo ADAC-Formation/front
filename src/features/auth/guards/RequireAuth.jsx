@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import Alert from '../../../components/atoms/Alert/Alert'
 import FormButton from '../../../components/atoms/FormButton/FormButton'
 import { useCurrentUser } from '../hooks'
@@ -7,6 +7,7 @@ import SessionLoader from './SessionLoader'
 // Garde de routes : tout ce qui est dessous exige une session (D9). Le back reste l'autorité.
 const RequireAuth = () => {
   const { user, isLoading, isError, refetch } = useCurrentUser()
+  const location = useLocation()
 
   if (isLoading) return <SessionLoader />
 
@@ -22,7 +23,11 @@ const RequireAuth = () => {
     )
   }
 
-  if (!user) return <Navigate to="/login" replace />
+  // La page demandée suit jusqu'à /login (état du routeur, jamais le stockage du navigateur, D31 ; M10).
+  if (!user) {
+    const from = location.pathname + location.search + location.hash
+    return <Navigate to="/login" replace state={{ from }} />
+  }
 
   return <Outlet />
 }
