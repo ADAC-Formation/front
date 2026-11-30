@@ -21,6 +21,7 @@ Un dossier par public. En cas de doute : le dev lit `projet/` et `decisions/`, C
 | `decisions-feedback.md` | Bouton « Envoyer un retour » : bug ou suggestion envoyé par email au développeur (U) |
 | `decisions-emails.md` | E-mails du portail : notifications par e-mail, inscription, bienvenue, signature (M, NOTES-28 à 30, NOTES-40) |
 | `decisions-cv-formateurs.md` | CV et diplômes des formateurs, section « Parcours et qualifications », Qualiopi ind. 21 (V, NOTES-07) |
+| `decisions-documents-formateur.md` | Espace « Mes documents » du formateur : qualifications, supports à envoyer dans ses formations, envois (K, NOTES-08) |
 | `decisions-exports.md` | Export Excel des listes de formations, stagiaires et formateurs (E, NOTES-24, NOTES-27) |
 
 ## `design/` : design

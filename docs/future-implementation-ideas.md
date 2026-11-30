@@ -16,3 +16,7 @@ Ce qu'on a choisi de ne pas faire maintenant, avec la raison. Une idée écarté
 
 - **E-mails planifiés de l'ADAC** (convocation à J-21, relance de l'évaluation à chaud à 8 jours, évaluation à froid à 6 mois et sa relance) : attendent la réponse de l'ADAC à I5 (lesquels le portail envoie lui-même, et leurs textes) ; demandent un ordonnanceur côté back. Reporté par M1.
 - **Accord pour être recontacté et acceptation des conditions** (NOTES-28) : attend la réponse de l'ADAC à I6 (accord déjà demandé sur la fiche d'inscription ?) ; les conditions d'utilisation n'existent pas encore. Reporté par M1.
+
+## Documents du formateur (grill du 2026-11-30, décisions K1…)
+
+- **Où un support a été envoyé** : garder la source de chaque copie (`source_document_id`) pour afficher « Envoyé dans : … » sous un support et marquer les formations déjà servies dans la boîte d'envoi. Reporté par K10 (`decisions-documents-formateur.md`).
