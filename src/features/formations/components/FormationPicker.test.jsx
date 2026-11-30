@@ -140,6 +140,14 @@ describe('FormationPicker', () => {
     })
   })
 
+  // Envoi d'un support (NOTES-08, K6, K7) : seulement les formations de ce formateur.
+  it('avec formateurId, ne propose que les formations actives de ce formateur', async () => {
+    mockFormationList(FORMATIONS)
+    render({ formateurId: 12 })
+    expect(await screen.findByRole('checkbox', { name: EXCEL_LABEL })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: ACTIVE_LABEL })).not.toBeInTheDocument()
+  })
+
   it('n’a pas de violation d’accessibilité', async () => {
     mockFormationList(FORMATIONS)
     const { container } = render()

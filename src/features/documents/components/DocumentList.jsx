@@ -13,7 +13,8 @@ const senderLabel = (uploadedBy) =>
 // « Supprimer » ; sans `onDownload`, aucun « Télécharger » (résumé du profil, G16). `locationOf(document)` :
 // `{ to, label }` pour écrire « Déposé dans <lien> » sous le document, ou rien. Le nom du fichier est rendu en texte (jamais en HTML) ; le type est écrit en toutes
 // lettres à côté de l'icône ; l'e-mail de l'expéditeur et `fileUrl` ne sont jamais affichés. Les
-// boutons sont nommés avec le fichier (« Télécharger cours.pdf »).
+// boutons sont nommés avec le fichier (« Télécharger cours.pdf »). `renderActions(document)` : actions propres à
+// l'appelant, après les autres (« Envoyer » d'un support, NOTES-08).
 const DocumentList = ({
   documents,
   canDelete = () => false,
@@ -22,6 +23,7 @@ const DocumentList = ({
   locationOf = () => null,
   downloadingId = null,
   showSender = true,
+  renderActions = () => null,
 }) => (
   <ul className={styles.list}>
     {documents.map((document) => {
@@ -69,6 +71,7 @@ const DocumentList = ({
                 Supprimer
               </button>
             )}
+            {renderActions(document)}
           </div>
         </li>
       )

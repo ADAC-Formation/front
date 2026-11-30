@@ -21,11 +21,25 @@ const categoryOptions = (formations) =>
 // n'est jamais proposée (le back la refuse, J7). Composant contrôlé : `selectedIds` / `onChange(ids)` ;
 // `excludeIds` : formations à ne pas proposer (déjà suivies). Filtre « Catégorie » avant la recherche
 // (NOTES-26, J12). `error` : message de validation de la page (NOTES-25) ; `empty` : remplace le texte
-// « aucune formation active ».
-const FormationPicker = ({ selectedIds, onChange, excludeIds = [], legend = 'Formations', error, empty, necessity }) => {
+// « aucune formation active ». `formateurId` : seulement les formations de ce formateur (envoi d'un support, NOTES-08).
+const FormationPicker = ({
+  selectedIds,
+  onChange,
+  excludeIds = [],
+  legend = 'Formations',
+  error,
+  empty,
+  necessity,
+  formateurId,
+}) => {
   const { data: formations = [], isLoading, isError, refetch } = useFormations({ status: 'ACTIVE' })
 
-  const proposed = formations.filter((formation) => formation.status === 'ACTIVE' && !excludeIds.includes(formation.id))
+  const proposed = formations.filter(
+    (formation) =>
+      formation.status === 'ACTIVE' &&
+      !excludeIds.includes(formation.id) &&
+      (formateurId == null || formation.formateur?.id === formateurId),
+  )
   const items = proposed.map((formation) => ({
     id: formation.id,
     label: formationLabel(formation),

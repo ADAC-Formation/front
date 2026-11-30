@@ -1,0 +1,11 @@
+.title {
+  margin: 0 0 0.5rem;
+}
+
+.help {
+  margin: 0 0 1rem;
+
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}

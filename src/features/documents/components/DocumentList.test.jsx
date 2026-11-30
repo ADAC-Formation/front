@@ -153,4 +153,12 @@ describe('DocumentList en résumé', () => {
     renderList()
     expect(screen.queryByText(/Déposé dans/)).not.toBeInTheDocument()
   })
+
+  // « Supports à envoyer » (NOTES-08, design D-5) : une action propre à l'appelant, après les autres.
+  it('ajoute les actions de renderActions à chaque ligne', () => {
+    renderList({ renderActions: (document) => <button type="button">{`Envoyer ${document.fileName}`}</button> })
+    const first = screen.getAllByRole('listitem')[0]
+    expect(within(first).getByRole('button', { name: 'Envoyer Support de cours.pdf' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Envoyer / })).toHaveLength(2)
+  })
 })
