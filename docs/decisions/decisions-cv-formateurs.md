@@ -85,4 +85,4 @@ Constat de départ : dans le back, un document est rattaché à une formation ou
 - **Décision** : sur son propre compte, le formateur supprime aussi un fichier qu'y a déposé la chargée de formation (design D-2 du change). Ailleurs (formations, inscriptions), la règle « seulement ses propres envois » ne change pas.
 - **Pourquoi** : V3 fait du formateur le gestionnaire de son dossier ; un CV périmé déposé par la chargée doit pouvoir être retiré par lui.
 - **Alternatives écartées** : la règle « ses propres envois » (le formateur dépendrait de la chargée pour retirer un ancien CV).
-- **À confirmer par Manon** : précision prise pendant la conception, pas dans le grill.
+- **Confirmée par Manon le 2026-11-30** (précision prise pendant la conception, pas dans le grill).

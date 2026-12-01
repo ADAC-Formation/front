@@ -6,11 +6,11 @@ Permet à la chargée de formation de tenir le catalogue des types de document (
 ## Requirements
 
 ### Requirement: Accès réservé à la chargée de formation
-Le système SHALL réserver `/admin/documents`, `/admin/documents/nouveau` et `/admin/documents/:id/modifier` à la chargée de formation. Un formateur et un stagiaire SHALL être renvoyés comme sur les autres pages réservées. La tuile « Documents » de la page Gestion et le lien « Documents » du plan du site SHALL être visibles pour la chargée seulement.
+Le système SHALL réserver `/admin/documents`, `/admin/documents/nouveau` et `/admin/documents/:id/modifier` à la chargée de formation. Un formateur et un stagiaire SHALL être renvoyés comme sur les autres pages réservées. La tuile « Documents » du catalogue dans la page Gestion et le lien « Documents » du plan du site SHALL être visibles pour la chargée seulement. Le formateur SHALL avoir à la place sa propre tuile « Documents », qui mène à « Mes documents » (`/mes-documents`, voir `formateur-documents-page`) et jamais au catalogue.
 
 #### Scenario: Formateur
 - **WHEN** un formateur ouvre la page Gestion puis tente d'ouvrir `/admin/documents`
-- **THEN** la tuile « Documents » est absente et l'adresse est refusée comme les autres pages réservées
+- **THEN** sa tuile « Documents » ne mène qu'à `/mes-documents`, et l'adresse `/admin/documents` est refusée comme les autres pages réservées
 
 ### Requirement: Liste des types
 Le système SHALL afficher les types de document triés par nom (sans tenir compte de la casse ni des accents) avec, pour chacun : « Sensible » le cas échéant, la portée (« Toutes les formations » ou les noms des catégories), le délai (« 7 jours avant le début » ou « 15 jours après la fin ») s'il existe, et son état « Actif » ou « Désactivé ». Une liste vide SHALL afficher « Aucun type de document pour le moment » et une erreur de chargement SHALL proposer « Réessayer ».
